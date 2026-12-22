@@ -910,7 +910,7 @@ function pubWhy(ind,p){p=p||pubCfg();const r=[];if(!ind)return r;const f=ind.fol
 function pubVisible(ind,p){p=p||pubCfg();if(!ind||ind.hide)return false;if(!p.status.includes(ind.status))return false;const f=ind.folder||'';if(!p.folders[f])return false;if(p.hideBatches[f+'|'+groupKey(ind)])return false;return true;}
 function pubInd(ind,p,hide){
   
- const ex=express(ind,ind.hab,false),tn=tradeName(ind,ex,hide),r=rarity(ind);const hv=c=>{const h=S.habitats.find(x=>x.code===c&&!x.hide);return h?{code:h.code,name:h.name}:null;};const par=id=>{if(!id)return null;const x=findInd(id);return x&&pubVisible(x,p)?{id:x.id,nick:x.nick||''}:{id:'',nick:'未公開'};};const c=cardCfg();let res={id:ind.id,ord:dordOf(S.inds,ind),gmo:isGM(ind)?1:0,ster:maleSterile(ind)?1:0,pat:patOf(ind,hide).map(x=>({al:x.al,h:x.holder,u:x.unlic?1:0})),fid:fullId(ind,hide),nick:ind.nick||'',sex:ind.sex,gen:ind.gen||'',strain:strain(ind,hide),variant:taxLabel(ind),
+ const ex=express(ind,ind.hab,false),tn=tradeName(ind,ex,hide),r=rarity(ind);const hv=c=>{const h=S.habitats.find(x=>x.code===c&&!x.hide);return h?{code:h.code,name:h.name}:null;};const par=id=>{if(!id)return null;const x=findInd(id);return x&&pubVisible(x,p)?{id:x.id,nick:x.nick||''}:{id:'',nick:'未公開'};};const c=cardCfg();let res={id:ind.id,ord:dordOf(S.inds,ind),gmo:isGM(ind)?1:0,ster:maleSterile(ind)?1:0,pat:patOf(ind,hide).map(x=>({al:x.al,h:x.holder,u:x.unlic?1:0})),fid:fullId(ind,hide),nick:ind.nick||'',sex:ind.sex,gen:ind.gen||'',strain:strain(ind,hide),variant:taxLabel(ind), ...(accSubUsed(spKey(S))?{vc:variantOf(ind)}:{}),
   tier:p.rarity?{c:r.tier.c,zh:r.tier.zh,en:r.tier.en,top:r.top}:null,price:indPrice(ind,r),nfs:ind.status==='keep',status:ind.status,folder:ind.folder||'',batch:groupKey(ind),born:ind.born||'',
   traits:tn.en,zh:tn.zh,het:[],masked:[],rare:rareTextC(rareOf(ind,ex,hide,'pub')),listedAt:ind.listedAt||'',newMode:ind.newMode||'',
   ...(()=>{const tc=tradeName(ind,ex,hide,{rarest:true});return{traitsC:tc.en,zhC:tc.zh,rareC:rareTextC(rareCompact(rareGenes(ind,ex,hide)))};})(),
@@ -1218,7 +1218,7 @@ function instNew(accId,owner,n,r,note){const ids=new Set(STORE.inst.map(x=>x.iid
  logAdd({o:owner||'',k:akey(accId),d:n,r:r||'give',n:note||'',ref:out.map(x=>x.iid).join(',')});return out;}
 function wearBlockOf(spObj,slot){return String((spObj.wearBlock||{})[slot]||'').split(/\n|\|/).map(t=>t.trim()).filter(Boolean);}
 function wearCheck(a,ind,slot,spObj,ignoreIid){if(!a)return'找不到飾品';if(!a.slots.includes(slot))return`「${a.name}」不能戴在${wearName(slot)}`;
- if(a.species.length&&!a.species.includes(spKey(spObj)))return`「${a.name}」是 ${a.species.join('、')} 專屬飾品`;
+ if(a.species.length&&!a.species.includes(spKey(spObj)))return`「${a.name}」是 ${a.species.join('、')} 專屬飾品`; const sb=accSubBlock(a,ind,spObj);if(sb)return sb;
  for(const g of wearBlockOf(spObj,slot)){const cs=parseConds(g);if(cs.length&&withSpecies(spObj,()=>cs.every(c=>condMet(c,ind))))return`${ind.id} 無法戴在${wearName(slot)}（${wearBlockText(spObj,g)}）`;}
  const used=STORE.inst.filter(x=>x.iid!==ignoreIid&&x.ind===ind.id&&x.sp===spKey(spObj)&&x.slot===slot).length;const cap=(wearDef(slot)||{cap:1}).cap;if(used>=cap)return`${ind.id} 的${wearName(slot)}已經戴滿（上限 ${cap}）`;return'';}
 function wearBlockText(spObj,g){return withSpecies(spObj,()=>parseConds(g).map(condText).join(' 且 '));}
@@ -1254,7 +1254,7 @@ async function cloudLoadExt(db){const ext={};const last=(p,v)=>CLOUD.last.set(p,
   const hb=await getAll('priv/st/hab');hb.forEach(d=>last(d.path,d.data));if(hb.length){const L=hb.map(d=>clone(d.data)).sort((a,b)=>(+a.ord||0)-(+b.ord||0));ext.habs=L.filter(x=>x.h&&x.h.code).map(x=>x.h);ext.habCfg={};L.forEach(x=>{if(x.cfg&&typeof x.cfg==='object')ext.habCfg[x.id]=x.cfg;});}
  const lg=await getAll('priv/st/log');lg.forEach(d=>last(d.path,d.data));ext.ledger=lg.flatMap(d=>clone(d.data.items||[])).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
  return ext;}
-function pubAccList(){return STORE.acc.filter(a=>!a.hide).sort(byDord(STORE.acc)).map(a=>({id:a.id,name:a.name,kind:a.kind,price:a.price,desc:a.desc,...catPub(a,'acc'),...limPub(a),slots:a.slots.map(k=>({k,n:wearName(k)})),species:a.species,wear:{},arts:accPubArts(a), ath:p2AthUrl(a),...accColPub(a),... amPdPubStub('acc',a)}));}
+function pubAccList(){return STORE.acc.filter(a=>!a.hide).sort(byDord(STORE.acc)).map(a=>({id:a.id,name:a.name,kind:a.kind,price:a.price,desc:a.desc,...catPub(a,'acc'),...limPub(a),slots:a.slots.map(k=>({k,n:wearName(k)})),species:a.species,...accSubPub(a),wear:{},arts:accPubArts(a), ath:p2AthUrl(a),...accColPub(a),... amPdPubStub('acc',a)}));}
 function pubAccDocs(m){const L=pubAccList();if(!L.length)return[];const ch=chunkBy(L,180000,500);const paths=ch.map((c,i)=>i?`pub/acc_${i+1}`:'pub/acc');ch.forEach((c,i)=>m.set(paths[i],{id:paths[i].split('/')[1],items:c})); amPdPubDocs(m,'acc');return paths;}
 function sha256(bytes){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const l=bytes.length;const n=((l+9+63)>>6)<<6;const m=new Uint8Array(n);m.set(bytes);m[l]=0x80;const bits=l*8;const dv=new DataView(m.buffer);dv.setUint32(n-4,bits>>>0);dv.setUint32(n-8,Math.floor(bits/4294967296));
@@ -1542,6 +1542,7 @@ async function p2Run(){if(!ASSETS)return 0;let n=0;const c=tpvCfg();if(!Array.is
   n+=ok;if(!ok)break;}
  p2Sweep();return n;}
 function p2Stat(){const S2=p2Scan();const n=S2.all.length,m=S2.stale.length;return n?`<br>公開大圖（最長邊 ${P2D.max}、不加簽名，原檔${TERMS.hidden}）：${n-m}／${n} 張是最新的${m?`，<b>${m}</b> 張待產生（產生前公開頁不顯示這幾張）`:''}`:'';}
+function pubIndFoot(x){return(ptryCanInd(x)?`<button class="b mini ptry-btn" type="button" data-ptry-open="${H(x.id)}">到養殖艙換裝</button>`:'')+imxIndBtn(x)+linkBtn(x.link)+cartBtn('ind',x) ;}
 function cartSave(){try{localStorage.setItem(CART_LS,JSON.stringify(cartList()));}catch(e){}}
 function cartBtn(c,x){if(!x||typeof PUB==='undefined')return'';const sp=PUB.cur||'';
  if(c==='ind'){if(x.status!=='sale'||x.nfs)return''; if(x.bid&&!cartHas(c,sp,x.id))return linkBtn(x.bidUrl,'前往競標');}else if(x.claim&&x.claim.r)return'';
@@ -1641,9 +1642,6 @@ function ownAcMatch(inp){const t=ownAcTok(inp.value);const q=t.q.toLowerCase();l
  const sc=w=>{const n=String(w.name||'').toLowerCase(),d=String(w.id||'').toLowerCase();return n.startsWith(q)||d.startsWith(q)?0:n.includes(q)||d.includes(q)?1:2;};
  return L.map(w=>[sc(w),w]).filter(x=>x[0]<2).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,80);}
 function ownAcClose(){const A=OWN_AC;if(A.el)A.el.hidden=true;if(A.inp)A.inp.setAttribute('aria-expanded','false');A.inp=null;A.i=-1;A.L=[];}
-function ownAcPlace(){const A=OWN_AC;if(!A.el||!A.inp)return;if(!A.inp.isConnected){ownAcClose();return;}const r=A.inp.getBoundingClientRect();if(!r.width){ownAcClose();return;}
- const below=innerHeight-r.bottom,h=Math.min(260,A.el.scrollHeight||260);const up=below<h+8&&r.top>below;
- Object.assign(A.el.style,{left:Math.round(r.left)+'px',width:Math.round(Math.max(r.width,200))+'px',top:up?'':Math.round(r.bottom+2)+'px',bottom:up?Math.round(innerHeight-r.top+2)+'px':''});}
 function ownAcOpen(inp){const A=OWN_AC;if(!A.el){A.el=document.createElement('div');A.el.id='own-ac';A.el.className='own-ac';A.el.setAttribute('role','listbox');A.el.hidden=true;document.body.appendChild(A.el);}
  if(A.inp&&A.inp!==inp)A.inp.setAttribute('aria-expanded','false');A.inp=inp;A.L=ownAcMatch(inp);A.i=-1;const q=ownAcTok(inp.value).q;
  A.el.innerHTML=A.L.length?A.L.map((w,i)=>`<div class="own-ac-it" role="option" data-ownac-i="${i}">${H(w.name||w.id)}${w.name&&w.id&&w.name!==w.id?` <small>${H(w.id)}</small>`:''}</div>`).join(''):`<div class="own-ac-none">${STORE.owners.length?(q?`名冊裡沒有「${H(q)}」，按 Enter 或離開欄位會新增`:`名冊裡的${TERMS.owner}都已經加入了`):`名冊還沒有${TERMS.owner}，輸入名稱會新增`}</div>`;
@@ -1652,6 +1650,66 @@ function ownAcOpen(inp){const A=OWN_AC;if(!A.el){A.el=document.createElement('di
 function ownAcMark(i){const A=OWN_AC;A.i=i;if(!A.el)return;A.el.querySelectorAll('.own-ac-it').forEach((e,j)=>{e.classList.toggle('on',j===i);if(j===i)e.scrollIntoView({block:'nearest'});});}
 function ownAcPick(i){const A=OWN_AC;const w=A.L[i],inp=A.inp;if(!w||!inp)return;const t=ownAcTok(inp.value);inp.value=t.pre+(w.name||w.id);ownAcClose();
  if(inp.dataset.ownac==='ind')inp.dispatchEvent(new Event('change',{bubbles:true}));else inp.focus();}
+function accSubPub(a){const o={};(a.species||[]).forEach(k=>{const sp=STORE.species.find(s=>spKey(s)===k);const L=accSubs(a,k);if(sp&&L.length)o[k]=L.map(c=>({c,n:accVarName(sp,c)}));});return Object.keys(o).length?{subs:o}:{};}
+function accSubBlock(a,ind,spObj){const L=accSubs(a,spKey(spObj));if(!L.length)return'';const vi=withSpecies(spObj,()=>variantInfo(ind));return L.includes(vi.code)?'':`「${a.name}」限 ${L.map(c=>accVarName(spObj,c)).join('、')}，${ind.id} 是 ${vi.label}`;}
+function accSubFields(a,i){return STORE.species.filter(sp=>variantsOf(sp).length>1&&(!a.species.length||a.species.includes(spKey(sp)))).map(sp=>{const k=spKey(sp),L=accSubs(a,k);
+  const bad=L.length?STORE.inst.filter(x=>x.acc===a.id&&x.sp===k&&x.ind).filter(x=>{const ind=sp.inds.find(y=>y.id===x.ind);return ind&&accSubBlock(a,ind,sp);}).map(x=>x.ind):[];
+  return`<div class="chrh">${H(spLabel(sp))} 的亞種</div><div class="chips"><label title="不勾任何亞種＝這個物種的所有亞種都能戴"><input type="checkbox" data-accsub="${i}|${H(k)}|*"${L.length?'':' checked'}>不限亞種</label>${variantsOf(sp).map(v=>`<label title="勾了以後只有勾選的亞種能戴；雜交個體依血統比例最高的亞種判斷"><input type="checkbox" data-accsub="${i}|${H(k)}|${H(v.code)}"${L.includes(v.code)?' checked':''}>${H(v.name||v.code)} 專用</label>`).join('')}</div>${bad.length?`<p class="tiny" style="color:var(--gold);margin:4px 0 0">已經戴著、但亞種不符：${H(bad.join('、'))}（不會自動取下）</p>`:''}`;}).join('');}
+function accSubSet(a,k,c,on){let L=accSubs(a,k).slice();if(c==='*')L=[];else{L=L.filter(x=>x!==c);if(on)L.push(c);}
+ if(L.length){a.subs={...(a.subs||{}),[k]:L};if(!a.species.includes(k))a.species=[...a.species,k];}else accSubClean(a,k);}
+function accSubClean(a,k){if(!a.subs)return;if(k==null)delete a.subs;else{const o={...a.subs};delete o[k];if(Object.keys(o).length)a.subs=o;else delete a.subs;}}
+function accSubRename(k,old,nv){STORE.acc.forEach(a=>{const L=accSubs(a,k);if(!L.includes(old))return;const r=nv?L.map(c=>c===old?nv:c):L.filter(c=>c!==old);if(r.length)a.subs={...a.subs,[k]:r};else accSubClean(a,k);});}
+function adcExport(list,label,slot,all){
+const ADC_LINE='· · ─ ·✦· ─ · ·· · ─ ·✦· ─ · ·· · ─ ·✦· ─ · ·',ADC_SITE='[收容中心網站](https://vampiry111.github.io/algaranceblackmarket/)',ADC_WHO=TERMS.shop+' @kusuri2024';
+const adcOne=s=>String(s||'').replace(/\s*\n+\s*/g,' ').trim();
+const adcDay=s=>{const [y,m,d]=String(s).split('-');return`${y} 年 ${+m} 月 ${+d} 日`;};
+ 
+function adcOf(a){const m=a.lim||{};const st=limState(a).no;const soon=st==='還沒開始';const free=!!(a.claim&&a.claim.on);const p=adcOne(a.price);const num=/^\d[\d,]*(\.\d+)?$/.test(p)?+p.replace(/,/g,''):null;
+ const cq=free?Math.floor(+a.claim.qty||0):0;const tot=m.q&&m.total!==''&&m.total!=null?+m.total:0;
+ return{a,free,soon,no:soon?'':st,from:m.p&&m.from||'',to:m.p&&m.to||'',num:free?0:num,cost:free?'免費':num!=null?`${p} 元`:p||'洽詢',qty:cq||tot,desc:adcOne(a.desc), tags:[m.p&&'期間限定',m.s&&'特殊限定',m.q&&'數量限定'].filter(Boolean)};}
+const adcTags=t=>t.map(x=>` \`${x}\``).join('');
+function adcTerm(o){return o.soon?(o.to?`${adcDay(o.from)}至 ${adcDay(o.to)}止`:`${adcDay(o.from)}起`):o.to?`即日起至 ${adcDay(o.to)}止`:'';}
+const adcVisit=()=>`歡迎前往${ADC_SITE}的 **「物資 → 飾品」** 與 **「模擬養殖」** 分頁瀏覽試戴！`;
+const adcTry=(what,free)=>`### :star2: 立刻試戴去！
+- **免費試戴預覽：** 不需要個體或鑰匙，直接從網站進入 **「模擬養殖／養殖艙」**，就能用模板生物試戴${what}。
+- **名下個體共用：** ${free?'領取':'申購'}後飾品會登記在你的「${TERMS.owner}帳號」中，供名下符合適用物種的個體穿戴與混搭。`;
+const adcHow=(what,free)=>`${free?'### :envelope_with_arrow: 領取方式':'### :shopping_cart: 申購方式'}
+1. **登入${TERMS.owner}鑰匙：** 在網站右上角輸入你的 **「${TERMS.owner}鑰匙」**（還沒有鑰匙的話，請先私訊${ADC_WHO} 申請）。
+${free?`2. **點擊領取並傳送申請：** 到 **「物資 → 飾品」** 找到${what}，按卡片下方的 **「領取」**，系統會複製專屬的領取文字；請把整段文字與驗證碼一字不動私訊給${ADC_WHO} ，即可完成發放。`
+ :`2. **用申購清單下單：** 點開${what}，按 **「＋ 加入申購清單」**，再到申購清單按 **「產生訂單文字」**，把整段訂單與驗證碼一字不動私訊給${ADC_WHO} 即可。`}
+
+> :bulb: **提醒您**，即使目前還沒有個體，也可以先${free?'領取':'申購'}飾品存入帳號！詳細步驟與授權規範請參閱 #"指南｜購物流程與免費物品領取" 與 #"守則｜交易與使用規範" 。`;
+ 
+function adcSingle(a){const o=adcOf(a),n=`「${a.name||a.id}」`,term=adcTerm(o);
+ const intro=adcOne(a.dcIntro)?String(a.dcIntro).trim():o.no?`收容中心物資庫的飾品 **${n}**，目前無法取得。`:o.free?`收容中心準備了免費飾品 **${n}** 送給各位探勘者與${TERMS.owner}～${term?'\n在期限內提出領取申請，就能免費帶回家。':''}`:`收容中心物資庫登錄了${o.to?'期間限定':''}飾品 **${n}**，${o.soon?'即將開放申購！':'現在開放申購！'}`;
+ const L=[`### 【${a.name||a.id}】${adcTags(o.tags)}`];if(o.desc)L.push('> '+o.desc);const row=(k,v)=>v&&L.push(`- **${k}** —— \`${v}\``);
+ if(o.no)row('取得方式',`目前無法取得（${o.no}）`);
+ if(o.free)row('領取費用','免費（本輪每帳號限領一次）');else if(!o.no||o.num!=null)row('價格',o.cost);
+ if(!o.no)row(o.free?'領取期限':'販售期限',term);if(o.qty)row('數量限定',`共 ${o.qty} 件`);
+ row('穿戴位置',wearNote(a,S));row('適用物種',accSpAdm(a,true));
+ const B=[intro+(o.no?'':'\n'+adcVisit()),L.join('\n')];if(!o.no)B.push(adcTry(n,o.free),adcHow(n,o.free));
+ return adcWrap(B);}
+const adcWrap=B=>B.map((b,i)=>ADC_LINE+'\n\n'+b+(i===B.length-1?'\n\n'+ADC_LINE:''));
+ 
+function adcSeries(sub,list){const O=list.map(adcOf),free=O[0].free,open=O.filter(o=>!o.no);const G=new Map();O.forEach(o=>{const k=String(o.a.name||o.a.id).split(/[：:]/)[0].trim();if(!G.has(k))G.set(k,[]);G.get(k).push(o);});
+ const nm=sub?String(sub.n).replace(/[【】]/g,'').trim():'';const cnt=`（${G.size>1?`${G.size} 個系列、`:''}${O.length} 款）`;const soon=open.length&&open.every(o=>o.soon);
+ const intro=sub&&adcOne(sub.dc)?String(sub.dc).trim():free?`收容中心為各位探勘者與${TERMS.owner}準備了 **免費飾品${cnt}**${open.length?'，提出申請就能帶回家！':'。'}`:`收容中心物資庫的 **${nm?`「${nm}」`:''}飾品${cnt}**${!open.length?'，目前無法取得。':soon?'，即將開放申購！':'，現在開放申購！'}`;
+ const pr=[...new Set(O.map(o=>o.num))].sort((a,b)=>a-b);const pt=free||pr.includes(null)?'':pr.length===1?`（全品項單一價 ${pr[0]} 元）`:`（${pr[0]}～${pr[pr.length-1]} 元）`;
+ const B=[ADC_LINE+'\n\n'+intro+(open.length?'\n'+adcVisit():''),ADC_LINE+`\n\n### :sparkles: ${nm||'飾品'}一覽${pt}`];let i=0;
+ G.forEach((g,k)=>{const same=f=>g.every(o=>f(o)===f(g[0]));const st=same(adcTerm)&&!g.some(o=>o.no)?adcTerm(g[0]):'';const ss=same(o=>accSpAdm(o.a,true))?accSpAdm(g[0].a,true):'';
+  const tg=g[0].tags.filter(t=>g.every(o=>o.tags.includes(t)));const h=[st,ss&&ss!=='全物種通用'?'適用 '+ss:''].filter(Boolean);const L=[`${++i}. 【${k}${g.length>1?'系列':''}】${adcTags(tg)}${h.length?' '+h.join('・'):''}`];
+  g.forEach(o=>{const x=[o.cost,...o.tags.filter(t=>!tg.includes(t)&&!(t==='數量限定'&&o.qty))];if(o.no)x.push(`無法取得（${o.no}）`);else if(!st&&adcTerm(o))x.push(adcTerm(o));if(o.qty)x.push(`限量 ${o.qty} 件`);if(!ss)x.push('適用 '+accSpAdm(o.a,true));L.push(`- **${o.a.name||o.a.id}** —— \`${x.join('・')}\``);if(o.desc)L.push('> '+o.desc);});B.push(L.join('\n'));});
+ if(open.length)B.push(ADC_LINE+'\n\n'+adcTry('這些飾品',free),ADC_LINE+'\n\n'+adcHow('想要的飾品',free));B[B.length-1]+='\n\n'+ADC_LINE;return B;}
+ 
+const adcPriv=L=>['**［內部資訊，不要張貼］**\n'+L.map(a=>[`**${a.id} ${a.name}**`,...catPriv('acc',a).map(x=>'> '+x)].join('\n')).join('\n')];
+const hid=list.filter(a=>a.hide);let L=list;
+ if(all&&hid.length){L=list.filter(a=>!a.hide);toast(`略過 ${hid.length} 件${TERMS.hidden}的飾品`);}else if(hid.length)toast(`提醒：${hid.length} 件設為${TERMS.hidden}，仍會列出`);
+ if(!L.length)return;const lim=+S.meta.dcLimit||2000;const out=[];
+ if(L.length===1)out.push(...chunkText(adcSingle(L[0]),lim));
+ else{const s=L.slice().sort(byDord(STORE.acc));const subs=[...subList('acc'),null];subs.forEach(sb=>{const g=s.filter(a=>sb?a.sub===sb.id:!sgOf('acc',a.sub));[false,true].forEach(f=>{const x=g.filter(a=>adcOf(a).free===f);if(x.length)out.push(...chunkText(x.length===1?adcSingle(x[0]):adcSeries(sb,x),lim));});});}
+ if(UI.catPriv)out.push(...chunkText(adcPriv(L),lim));
+ const nd=L.filter(a=>!adcOne(a.desc)),np=L.filter(a=>!adcOf(a).free&&!adcOf(a).no&&!adcOne(a.price));const note=[nd.length?`沒有描述：${nd.map(a=>a.id).join('、')}`:'',np.length?`沒有價格：${np.map(a=>a.id).join('、')}`:''].filter(Boolean).join('；');
+ showOut(`DC 卡片 · ${label}${UI.catPriv?'（最後一則是內部資訊）':''}${note?`（${note}）`:''}`,out,null,slot);}
 function p2AthSrc(c){if(!c||c.img||!Array.isArray(c.arts)||!STORE.acc||!STORE.acc.includes(c))return'';const A=accArtsFull(c)[0];if(!A)return'';return'ath:'+hashStr(JSON.stringify([1,A.pieces.map(p=>[p.u,p.x,p.y,p.w,p.h,p.ck,p.op,p.blend]),accColPub(c)]));}
 function p2AthUrl(c){const s=p2AthSrc(c);if(!s||!c.pb2)return'';const e=c.pb2[p2Key(s,0,null,P2D.th)];return e?pubImgSrc(e.img):'';}
 async function p2AthMake(t){const c=t.o;const u=await accThumb({id:'__ath'+t.k,__raw:1,arts:accArtsFull(c),...accColPub(c)});if(!u)throw new Error('飾品縮圖拼不出來');const bl=await(await fetch(u)).blob();return putRaw(bl);}
@@ -1660,8 +1718,10 @@ function autoMut(cat,c,spObj){if(c.mutL!==''&&c.mutL!=null)return Math.max(0,Mat
 function catView(cat,c,spObj){spObj=spObj||S;const base={name:c.name||c.code||c.id,en:c.en||'',kw:c.kw||[],desc:c.desc||'',price:c.price||'',url:c.url||'',buyUrl: c.lim&&limState(c).no?'':c.buyUrl||'',img:imgSrc(c.img),sil:c.silRaw?'':imgSrc(c.sil),raw:c.silRaw?imgSrc(c.sil):'',at:catAt(c),stars:+c.rar||tierStars(spObj.tiers,c.tier),mut:autoMut(cat,c,spObj),side:SIDE_EN[cat],tier:tierBy(spObj.tiers,c.tier),isNew:isNewX(c),listedAt:c.listedAt||'',lim:c.lim};
  if(cat==='hab'){const z=zoneOf(c.zone),b=biomeOf(c.type);return{...base,kindLabel:'Habitat · 棲息地',code:c.code,tag:c.code,badge:b?b.n:'',rows:[['類型',[b&&b.cat,b&&b.n].filter(Boolean).join(' · ')],['區域',z?z.n:''],['環境',(spObj.factors||[]).map(f=>`${f.name} ${c.f&&c.f[f.id]!=null&&c.f[f.id]!==''?c.f[f.id]:f.ref}${f.unit&&!/^0/.test(f.unit)?f.unit:''}`).join(' · ')]]};}
  if(cat==='item'){const d=withSpecies(spObj,()=>describeItem(c.rules||''));return{...base,kindLabel:'Breeding Item · 育種道具',code:c.id,tag:c.kind||'',badge:c.kind||'',rows:[['效果',d.lines.join('；')]]};}
- return{...base,kindLabel:'Accessory · 飾品',code:c.id,tag:c.kind||'',badge:c.kind||'',rows:[['可穿戴位置',wearNote(c,spObj)],['適用物種',c.species.length?c.species.join('、'):'全物種通用'],['類別',c.kind]]};}
+ return{...base,kindLabel:'Accessory · 飾品',code:c.id,tag:c.kind||'',badge:c.kind||'',rows:[['可穿戴位置',wearNote(c,spObj)],['適用物種',accSpAdm(c)],['類別',c.kind]]};}
 function selB(store,path,opts,title){const o=store==='S'?S:STORE;const v=getPath(o,path);const at=store==='S'?'data-bind':'data-sbind';return`<select ${at}="${H(path)}" data-t="s"${title?` title="${H(title)}"`:''}>${opts.map(([k,n])=>`<option value="${H(k)}"${String(v??'')===String(k)?' selected':''}>${H(n)}</option>`).join('')}</select>`;}
+function openIndPoster(id){const x=PUB.inds.find(y=>y.id===id);const m=document.getElementById('modal');if(!x||!m)return;UI.detail='__cat__';m.hidden=false;document.body.classList.add('noscroll');
+ m.innerHTML=`<div class="mbox mbox-cat mbox-ind" role="dialog" aria-modal="true" aria-label="${H(x.nick||x.id)}">${indPoster(x,pubTpl('ind',x),wmSrcPub,null,'',pubIndFoot(x) )}</div>`;const c=document.getElementById('mclose');if(c)c.focus();}
 function dataBlob(u){const [h,b]=String(u).split(',');const mt=(h.match(/data:([^;]+)/)||[])[1]||'image/png';const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mt});}
 async function wmToAssets(){ if(ASSETS)wpxTool().wrap();if(!ASSETS||CLOUD.loading||CLOUD.blocked||CLOUD.mode==='visitor')return;let n=0;for(const w of STORE.wm){if(w.img&&w.img.data&&!w.img.id){try{const r=await ASSETS.upload(dataBlob(w.img.data));w.img={id:r.id,url:r.url};n++;}catch(e){}}}
   for(const s of(STORE.stk||[])){if(s&&s.img&&s.img.data&&!s.img.id){try{const r=await ASSETS.upload(dataBlob(s.img.data));s.img={id:r.id,url:r.url};n++;}catch(e){}}}if(n){save();if(UI.tab==='species')renderSpecies();}}
@@ -1686,6 +1746,20 @@ function shAlign(k,v){const t=tplById(UI.shTpl);const l=t&&t.layers[k];if(!l)ret
  if(v==='l')l.x=m;else if(v==='c')l.x=+((1-w)/2).toFixed(4);else if(v==='r')l.x=+(1-w-m).toFixed(4);else if(h!=null){if(v==='t')l.y=m;else if(v==='m')l.y=+((1-h)/2).toFixed(4);else l.y=+(1-h-m).toFixed(4);}else{toast(('請先在下方預覽中顯示這個'+TERMS.tpl));return;}
  shMark(t);save();renderSpecies();}
 function snapV(v,on){if(!on)return v;if(Math.abs(v-.5)<.015)return .5;return Math.round(v/.025)*.025;}
+function indPoster(x,tpl,src,ctx,extra,foot){ctx=ctx||PUB.sp;const st=(ctx.status||{})[x.status]||'';const o=tpl?tpl.opts:{};const imgs=x.imgs&&x.imgs.length?x.imgs:(x.img?[x.img]:[]);const t=indTr(x);const stars=pubStars(x,ctx),mu=pubMut(x);
+ const pr=(p,lab)=>p?`${lab} ${p.id?`<span class="mono">${H(p.id)}</span>${p.nick?' '+H(p.nick):''}`:H(p.nick)}`:'';const mask=ctx.decor&&ctx.decor.mask||'';
+ const rows=[[('完整'+TERMS.code),`<span class="mono">${H(x.fid||x.id)}</span>`],['完整基因',`${H(x.zh)}<br><span class="muted">${H(x.traits)}${x.het&&x.het.length?` · het ${H(x.het.join(' / '))}`:''}${x.masked&&x.masked.length?` · masked ${H(x.masked.join(' / '))}`:''}</span>`],
+  x.rare?['稀有基因（完整）',H(x.rare)]:null,['世代',x.gen?`<span class="mono">${H(x.gen)}</span>`:''],['狀態',H(st.replace(/（.*）/,''))],x.hab?['棲息地',`${H(x.hab.name)}${x.birthHab?`（出生於 ${H(x.birthHab.name)}）`:''}`]:null,
+  x.dam||x.sire?['親本',[pr(x.dam,'♀'),pr(x.sire,'♂')].filter(Boolean).join(' × ')]:null,x.buyer?[(TERMS.owner),H(x.buyer)]:null,x.rights?['育種權',H(x.rights)]:null,x.gmo!=null?['品系類型',x.gmo?'基改':'傳統']:null,x.ster?['生育力','雄性不稔（不能當父本）']:null,x.pat&&x.pat.length?['專利等位',x.pat.map(p=>`<span class="mono">${H(p.al)}</span>（持有人 ${H(p.h)}${p.u?'・<span style="color:var(--danger)">未授權</span>':''}）`).join('、')]:null,
+  (x.acc||[]).length?['飾品',x.acc.map(a=>`${H(a.name)}（${H(a.slot)}）`).join('、')]:null,x.poly&&x.poly.length?['數值',x.poly.map(q=>`${H(q.n)} ${q.v}${H(q.u)}`).join(' · ')]:null,
+  x.link?['連結',`<a href="${H(x.link)}" target="_blank" rel="noopener">販售頁面 ↗</a>`]:null].filter(r=>r&&r[1]);
+ return`<div class="mhead"><div style="flex:1;min-width:0" class="tiny muted mono">SPECIMEN · ${H(x.fid||x.id)}</div><button class="g" data-act="mclose" id="mclose">關閉</button></div>
+ <article class="cposter iposter${o.gray?' cp-gray':''}">${cpHead(x.nick||x.id,`${H(x.id)} · ${sexSym(x.sex)} · ${H(x.variant)}`,starsHTML(stars)+mutHTML(mu)+(x.tier?`${pubTier(x.tier)}<span class="tiny">前 ${pct(x.tier.top)}</span>`:'')+abyXTag(x) )}
+  <div class="ip-top"><div class="ip-info"><p class="cp-lead">${H(t.zh)}</p><p class="cp-desc muted">${H(t.en)}</p>${(x.rareC!=null?x.rareC:x.rare)?`<p class="cp-desc">稀有基因：${H(x.rareC!=null?x.rareC:x.rare)}</p>`:''}${x.desc?`<p class="cp-desc">${H(x.desc)}</p>`:''}</div>
+   <div class="ip-img">${imgs.length?`<img class="ip-main" src="${H(imgs[0])}" alt="${H(x.id)} 圖片">${imgs.length>1?`<div class="ip-th">${imgs.map((u,k)=>`<button data-ipimg="${H(u)}" aria-label="第 ${k+1} 張"><img src="${H(u)}" alt=""></button>`).join('')}</div>`:''}`:(x.sil||mask?`<span class="ip-sil"><span class="cp-sil" style="--m:url('${H(x.sil||mask)}')"></span></span>`:'')}</div></div>
+  <footer class="cp-f"><dl class="cp-dl">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+   ${x.pal?`<div class="ip-pal">${(ctx.palSlots||[]).map(s=>x.pal[s.k]?`<span><i style="background:${H(x.pal[s.k])}"></i>${H(s.n)}</span>`:'').join('')}</div>`:''}
+   ${extra||''}${x.bid?saleTag(x):''}${x.price||x.nfs?`<div class="cp-price">${x.price?'✦ '+H(x.price):'非賣品'}</div>`:''}${foot?`<div class="row cp-btns">${foot}</div>`:''}</footer>${wmLayers(tpl,src||wmSrcPub)}</article>`;}
 function admCtx(){return{status:STATUS,palSlots:palSlots().map(s=>({k:s.k,n:s.n})),tiers:S.tiers,decor:{mask:imgSrc(decorCfg().mask)||''}};}
 function admX(ind){const p={...pubCfg(),rarity:1,colors:1,poly:1,buyer:1};const x=pubInd(ind,p,new Set());x.ca=indArt(ind);x.sil=imgSrc(ind.sil)||'';x.imgs=(ind.imgs||[]).map(imgSrc).filter(Boolean);x.img=x.imgs[0]||'';x.desc=ind.desc||'';const pr=id=>{if(!id)return null;const y=findInd(id);return y?{id:y.id,nick:y.nick||''}:{id,nick:''};};x.dam=pr(ind.dam);x.sire=pr(ind.sire);return x;}
 function admPrivate(ind){const out=[];const p=pubCfg();
@@ -1762,6 +1836,9 @@ function decorMeta(){const vs=variantsOf(S).map(v=>v.name||v.code).filter(Boolea
 function decorOpts(){const o=decorCfg();return{...o,mode:UI.dcMode||o.mode,den:UI.dcDen!=null?+UI.dcDen:o.den,bg:UI.dcBg||o.bg,inv:UI.dcInv!=null?!!UI.dcInv:o.inv,con:UI.dcCon!=null?+UI.dcCon:o.con,fillC:UI.dcFillC||o.fillC,lineC:UI.dcLineC||o.lineC,lineW:UI.dcLineW!=null?+UI.dcLineW:o.lineW};}
 async function decorReprocess(){let img=UI.dcSrcImg;const o=decorOpts();if(!img&&o.orig){try{img=UI.dcSrcImg=await decorImg(imgSrc(o.orig));}catch(e){decorOrigMark(o.orig,true);}}
  if(!img){toast(o.orig&&decorOrigMiss(o)?('原圖在素材庫找不到了，請重新選擇圖片（目前的'+TERMS.mainImg+'照常顯示）'):'請先選擇一張圖片',5000);return;}try{UI.dcMask=decorProc(img,o);UI.dcPending=true;}catch(e){toast('這張圖片無法在此處理（可能來自其他網域），請重新上傳');return;}renderSpecies();}
+function decorOrigMark(m,miss){if(m&&(m.id||m.url))DORIG.set(m.id||m.url,miss?'miss':'ok');}
+function decorOrigMiss(d){const m=d&&d.orig;if(!m||!(m.id||m.url)||m.data)return false;const k=m.id||m.url;const v=DORIG.get(k);if(v)return v==='miss';
+ DORIG.set(k,'chk');const src=imgSrc(m);if(!src){DORIG.set(k,'ok');return false;}decorImg(src).then(()=>DORIG.set(k,'ok'),()=>{DIMG.delete(src);DORIG.set(k,'miss');if(typeof renderSpecies==='function'&&UI.tab==='species')renderSpecies();});return false;}
 async function decorApply(){if(!UI.dcMask){toast(('請先上傳圖片並調整'+TERMS.fx));return;}const o=decorOpts();toast('處理中…');let mask=null,orig=null;
  try{if(ASSETS){const r=await ASSETS.upload(await blobOf(UI.dcMask,'image/png'));mask={id:r.id,url:r.url};if(UI.dcFile){const r2=await ASSETS.upload(await shrink(UI.dcFile,1400,.88));orig={id:r2.id,url:r2.url};}}
   else{const k=Math.min(1,560/Math.max(UI.dcMask.width,UI.dcMask.height));const c=document.createElement('canvas');c.width=Math.round(UI.dcMask.width*k);c.height=Math.round(UI.dcMask.height*k);c.getContext('2d').drawImage(UI.dcMask,0,0,c.width,c.height);mask={data:RAW_MODES.has(o.mode)?c.toDataURL('image/webp',.85):c.toDataURL('image/png')};}}
@@ -1782,6 +1859,8 @@ function decorTpl(name){if(DECOR_TPL_EX[name])return DECOR_TPL_EX[name]();const 
  return[T({t:'block',x:.62,y:.5,w:.11,s:.72}),T({t:'mask',x:.68,y:.5,s:.92}),T({t:'frame',x:.72,y:.38,w:.2,s:.38}),T({t:'text',x:.04,y:.3,s:.13,txt:'{title}',f:'mono',al:'left'}),T({t:'text',x:.04,y:.42,s:.042,txt:'{sub}',f:'mono',al:'left'}),T({t:'text',x:.04,y:.5,s:.034,txt:'{line1}',f:'mono',al:'left',op:.7}),
   T({t:'line',x:.24,y:.58,s:1.4}),T({t:'star',x:.5,y:.15,s:.08}),T({t:'star',x:.94,y:.27,s:.05}),T({t:'star',x:.2,y:.86,s:.04}),T({t:'barcode',x:.12,y:.78,w:.15,s:.12,txt:'{key}'})];}
 async function decorBannerSet(f){if(!f||!/^image\//.test(f.type)){toast('請選擇圖片檔');return;}toast('banner 處理中…');try{const im=ASSETS?await putImg(f,2400,.9):{data:await shrink(f,1400,.82,true)};const d=S.meta.decor=S.meta.decor||{};dropBanner(d.banner);d.banner=im;if(!d.layout)d.layout='banner';save();renderDecor(true);renderSpecies();toast('已套用 banner');}catch(e){toast(e&&e.code==='quota_exceeded'?'素材庫空間不足':'banner 上傳失敗');}}
+function pstHero(){return typeof PST!=='undefined'&&!!(PST.room&&PST.room.src==='hero');}
+function decorPstWH(o){const p=(o&&o.pst)||{};let r=p.ratio||HERO_DEF.ratio;if(HERO_WIDE.has(r)&&HERO_NOWIDE.has(p.theme))r='16x9';const q=(typeof PST_RATIO!=='undefined'&&PST_RATIO.find(x=>x[0]===r))||[r,1800,600];return[q[1],q[2]];}
 function stInit(h,key,snap){if(h.k!==key||!h.a.length){h.k=key;h.a=[JSON.stringify(snap)];h.i=0;}}
 function stPush(h,snap){const j=JSON.stringify(snap);if(h.a[h.i]===j)return;h.a=h.a.slice(0,h.i+1);h.a.push(j);if(h.a.length>80)h.a.shift();h.i=h.a.length-1;}
 function decorCommit(){UI.stLast='dc';stInit(HIST.dc,spKey(S),dcSnap());stPush(HIST.dc,dcSnap());}
@@ -1963,7 +2042,7 @@ function catLines(cat,c,opt){opt=opt||{};const v=catView(cat,c);const code=cat==
  return L.filter(Boolean).map((x,i)=>i?'> '+x:x);}
 function catPost(cat,list){const head=list.length===1?`**${catView(cat,list[0]).name} 開放購買**`:`**${spLabel(S)} · ${CAT_NAME[cat]}販售（${list.length} 項）**`;
  return chunkText([head,...list.map((c,n)=>catLines(cat,c,{n}).join('\n'))],+S.meta.dcLimit||2000);}
-function catExport(op,cat,list,label,slot){if(!list.length){toast('沒有可匯出的項目');return;}
+function catExport(op,cat,list,label,slot){if(!list.length){toast('沒有可匯出的項目');return;} if(op==='dc'&&cat==='acc'){adcExport(list,label,slot,slot==='c:acc');return;}
  if(op==='dc')showOut(`DC 卡片 · ${label}${UI.catPriv?('（含'+TERMS.hidden+'資訊）'):''}`,chunkText(list.map(c=>catLines(cat,c,{priv:UI.catPriv}).join('\n')),+S.meta.dcLimit||2000),null,slot);
  else{const hid=list.filter(c=>c.hide);if(hid.length)toast(`提醒：${hid.length} 項設為${TERMS.hidden}，貼文仍會列出`);showOut(`認養公告 · ${label}`,catPost(cat,list),null,slot);}}
 function locKey(l,g){if(g==='chr')return l.chr||'';if(g==='slot')return(SLOTS.find(s=>s[0]===l.slot)||[,'不入交易名'])[1];if(g==='mode')return l.poly?'多基因':(MODES[l.mode]||l.mode||'');
@@ -2079,6 +2158,32 @@ function cardPanel(){const c=cardCfg();const sec=secretSet();const single=S.loci
 </div></details>`;}
 function pubFallbackRows(x){const t=indTr(x);const pr=p=>p?(p.id?p.id+(p.nick?' '+p.nick:''):p.nick):'';
  return[['Traits',t.en],['性狀',t.zh],['稀有基因',x.rare],['數值',(x.poly||[]).map(q=>`${q.n} ${q.v}${q.u}`).join(' · ')],['棲息地',x.hab?x.hab.name+(x.birthHab?`（出生於 ${x.birthHab.name}）`:''):''],['親本',x.dam||x.sire?`♀ ${pr(x.dam)||'未登錄'} × ♂ ${pr(x.sire)||'未登錄'}`:''],[TERMS.owner,x.buyer],['飾品',(x.acc||[]).map(a=>`${a.name}（${a.slot}）`).join('、')]];}
+function pubIndPanel(x,ctx,opt){ctx=ctx||PUB.sp;opt=opt||{};const st=(ctx.status||{})[x.status]||'';const mask=ctx.decor&&ctx.decor.mask||'';const imgs=x.imgs&&x.imgs.length?x.imgs:(x.img?[x.img]:[]);
+ const rows=(x.dc&&x.dc.length?x.dc:pubFallbackRows(x)).concat([x.rights?['育種權',x.rights]:null]).filter(r=>r&&r[1]);
+ const main=imgs.length?(opt.admin?`<img class="ipn-ph" src="${H(imgs[0])}" alt="${H(x.id)} 圖片">`:`<button class="ipn-ph" type="button" data-pubimg="${H(x.id)}" aria-label="查看 ${H(x.id)} 的圖片"><img src="${H(imgs[0])}" alt="${H(x.id)} 圖片">${imgs.length>1?`<span class="tiny">${imgs.length} 張</span>`:''}</button>`):(x.sil||mask?`<span class="ip-sil"><span class="cp-sil" style="--m:url('${H(x.sil||mask)}')"></span></span>`:'');
+ const pal=x.pal?`<div class="ip-pal">${(ctx.palSlots||[]).map(s=>x.pal[s.k]?`<span><i style="background:${H(x.pal[s.k])}"></i>${H(s.n)}</span>`:'').join('')}</div>`:'';
+ const poster=opt.admin?`<button class="g mini" data-act="admInd" data-id="${H(x.id)}">${TERMS.detail} ↗</button>`:`<button class="g mini" data-pubind="${H(x.id)}">${TERMS.detail} ↗</button>`;
+ let showBtn='';if(!opt.admin&&PUB.show){try{const r=PUB.show.ver.get(x.id);const o=r&&r.o?r.o:(PUB.show.owners.find(o=>o.inds.some(y=>y.id===x.id))||{}).sid;if(o)showBtn=`<button class="g mini" type="button" data-show-owner="${H(o)}">${TERMS.owner}展示櫃 ↗</button>`;}catch(e){}}
+ return`<div class="ipanel${main?'':' noimg'}">${main?`<div class="ipn-img">${main}</div>`:''}<div class="ipn-m">
+  <div class="ipn-h"><b>${H(x.nick||'（未命名）')}</b> <span class="sex">${sexSym(x.sex)}</span>${newB(x)} <span class="mono tiny">${H(x.fid||x.id)}</span></div>
+  <div class="tiny muted">${H(x.variant)} · <span class="st st-${H(x.status)}">${H(st.replace(/（.*）/,''))}</span>${x.gen?` · <span class="mono">${H(x.gen)}</span>`:''}${x.tier?` · ${H(x.tier.zh)} ${H(x.tier.en)} 前 ${pct(x.tier.top)}`:''}</div>${x.sr?`<div class="tiny muted">${H(x.sr)}</div>`:''}
+  ${x.desc&&!rows.some(r=>r[0]==='說明')?`<p class="cp-desc" style="margin:6px 0 0">${H(x.desc)}</p>`:''}
+  <dl class="cp-dl ipn-dl">${rows.map(([k,v])=>`<dt>${H(k)}</dt><dd>${H(v)}</dd>`).join('')}</dl>${pal}
+  <div class="row ipn-act">${showBtn}${poster}${opt.admin?'':imxIndBtn(x)}${!opt.admin&&ptryCanInd(x)?`<button class="b mini ptry-btn" type="button" data-ptry-open="${H(x.id)}">到養殖艙換裝</button>${okMineInd(x.id)?`<button class="g mini" type="button" data-ptry-copy="${H(x.id)}" title="複製這隻的外觀資料，之後可以在養殖艙的「貼上外觀資料」載入">複製外觀資料</button>`:''}`:''}${linkBtn(x.link)}<span style="flex:1"></span>${x.price?`<span class="pc-price">✦ ${H(x.price)}</span>`:x.nfs?'<span class="pc-price muted">非賣品</span>':''}</div>${opt.extra||''}</div></div>`;}
+function rowSum(o){return`<span class="prow ps${o.on?' on':''}">${o.pre||''}<span class="prow-img">${o.img?`<img src="${H(o.img)}" alt="" loading="lazy" decoding="async">`:(o.art||'')}</span>
+ <span class="prow-m"><span class="pr-l"><b>${H(o.name)}</b>${o.sex?` <span class="sex">${o.sex}</span>`:''}${o.isNew?' <span class="newb">NEW</span>':''} <span class="mono tiny">${H(o.code||'')}</span></span>
+ ${o.l2?`<span class="pr-l tiny muted">${o.l2}</span>`:''}${o.l3!=null?`<span class="pr-l${o.full?' gxc':''}">${H(o.l3)}</span>`:''}${o.l4?`<span class="pr-l tiny muted${o.full?' gxc':''}">${H(o.l4)}</span>`:''}${o.full||''}</span>
+ <span class="pr-r">${o.price?`<span class="pc-price">${H(o.price)}</span>`:''}${o.link?linkBtn(o.link):''}<span class="ps-ch" aria-hidden="true">▾</span></span></span>`;}
+function pubStackSum(x){const st=(PUB.sp.status||{})[x.status]||'';const t=indTr(x);
+ return rowSum({img:x.img,art:x.sil?`<span class="cc-sil" style="--m:url('${H(x.sil)}')"></span>`:x.pal?`<span class="swrow">${(PUB.sp.palSlots||[]).map(s=>x.pal[s.k]?`<i style="background:${H(x.pal[s.k])}"></i>`:'').join('')}</span>`:'',name:x.nick||'（未命名）',sex:sexSym(x.sex),isNew:isNewX(x),code:x.fid||x.id,
+  l2:`${H(x.variant)} · <span class="st st-${H(x.status)}">${H(st.replace(/（.*）/,''))}</span>${x.bid?saleTag(x):''}${x.tier?` · ${H(x.tier.zh)} <span style="white-space:nowrap">前 ${pct(x.tier.top)}</span>`:''}`,l3:t.zh,l4:t.en,price:x.price?'✦ '+x.price:x.nfs?'非賣品':'',link:x.link});}
+function pubTile(x){const st=(PUB.sp.status||{})[x.status]||'';const pal=x.pal||{};const ps=PUB.sp.palSlots||[];const c0=pal[(ps[0]||{}).k]||'var(--soft)',c1=pal[(ps[4]||ps[0]||{}).k]||c0,c2=pal[(ps[6]||ps[1]||ps[0]||{}).k]||c1;const t=indTr(x);const on=pubOpenKey('pubcat')===x.id;
+ const art=x.img?`<img src="${H(x.img)}" alt="" loading="lazy" decoding="async">`:x.sil?`<span class="gt-sil"><span class="cc-sil" style="--m:url('${H(x.sil)}')"></span></span>`:`<span class="art" style="background:linear-gradient(135deg,${H(c0)} 0%,${H(c1)} 100%)"><i style="background:${H(c2)}"></i></span>`;
+ return`<article class="cc${on?' on':''}"><button class="ccopen" type="button" data-pubopen="pubcat|${H(x.id)}" aria-expanded="${on}" aria-label="${H(x.nick||x.id)} 詳細內容"><span class="cc-h" style="padding-left:10px"><span>${H(x.id)}</span><span>${H(String(x.fid||'').split('｜').slice(1).join(' '))}</span></span>
+  <span class="ccimg">${art}${soldTag(x)}${x.tier?`<span class="cc-tier">${pubTier(x.tier)}</span>`:''}</span>
+  <span class="ccb"><b>${H(x.nick||'（未命名）')} <span class="sex">${sexSym(x.sex)}</span>${newB(x)}</b><span class="cct">${H(t.zh)}</span>${(x.acc||[]).length?`<span class="tiny muted gt-en">✦ ${H(x.acc.map(z=>z.name).join('、'))}</span>`:''}
+  ${x.pal?`<span class="swrow">${ps.map(s=>pal[s.k]?`<i style="background:${H(pal[s.k])}" title="${H(s.n)}"></i>`:'').join('')}</span>`:''}
+  <span class="cc-f"><span><span class="st">${H(x.variant)}</span><span class="st st-${H(x.status)}">${H(st.replace(/（.*）/,''))}</span>${abyXTag(x) }</span><span class="cc-price${x.price?'':' no'}">${x.price?H(x.price):x.nfs?'非賣品':''}</span></span></span></button>${x.link?`<div class="cc-act">${linkBtn(x.link)}</div>`:''}</article>`;}
 function admViewer(ind){return`<div class="lvview"><div class="chrh" style="margin-top:0">檢視者看到的內容 <span class="tiny muted">${TERMS.hidden}的部分列在下方紅框</span></div>${pubIndPanel(admX(ind),admCtx(),{admin:1})}${privHTML(admPrivate(ind))}</div>`;}
 function regEntry(ind,view){const open=(UI.lvEd||{}).reg===ind.id;const tile=view==='card'?cardWrap(admICard(ind),linkBtn(ind.link)):catCard(ind);
  return tile+(open?`<div class="lvedit" id="lved-reg"><div class="lvedit-h"><b>${H(ind.nick||ind.id)}</b> <span class="tiny muted mono">${H(ind.id)}</span><span style="flex:1"></span><button class="g mini" data-act="admInd" data-id="${H(ind.id)}" title="點開後的${TERMS.detail}；${TERMS.hidden}的資訊以紅字標示">${TERMS.detail}預覽</button><button class="g mini" data-act="lvOpen" data-k="reg" data-key="${H(ind.id)}">收合</button></div>${view==='card'?admViewer(ind):''}${cardHTML(ind)}</div>`:'');}
@@ -2921,7 +3026,7 @@ function tryTarget(ind){return ind.look||poseOf(ind);}
 function tryPanel(ind){const T=tryTarget(ind);const list=tryList(ind);if(!T||!list.length)return'';const st=tryState(ind);const open=!!UI['tryOpen_'+ind.id];
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>tryRender(ind));
  return`<details class="fold2 tryon" data-tog="tryOpen_${H(ind.id)}"${open?' open':''} data-tryind="${H(ind.id)}"><summary>換裝（${list.length} 件有飾品圖）</summary><div class="fin"><p class="tiny muted" style="margin-top:0">用${ind.look?'這隻的分層圖':'姿勢模板「'+H(T.name)+'」與這隻的色票'}換裝；預設勾選牠目前戴著的飾品。只是預覽，不會改變綁定。</p>
-  <div class="chips">${list.map(a=>{const on=st.find(x=>x.id===a.id);const bad=on?wearBlocked(ind,on.slot):'';return`<label title="${H(bad||a.name)}"><input type="checkbox" data-tryacc="${H(ind.id)}|${H(a.id)}"${on?' checked':''}>${H(a.name||a.id)}</label>${on&&a.slots.length>1?`<select data-tryslot="${H(ind.id)}|${H(a.id)}" aria-label="穿戴位置">${a.slots.map(k=>`<option value="${H(k)}"${on.slot===k?' selected':''}>${H(wearName(k))}</option>`).join('')}</select>`:''}${bad?'<span class="tiny" style="color:var(--danger)">不能戴</span>':''}`;}).join('')}</div>
+  <div class="chips">${list.map(a=>{const on=st.find(x=>x.id===a.id);const bad=on?wearBlocked(ind,on.slot)||accSubBlock(a,ind,S):'';return`<label title="${H(bad||a.name)}"><input type="checkbox" data-tryacc="${H(ind.id)}|${H(a.id)}"${on?' checked':''}>${H(a.name||a.id)}</label>${on&&a.slots.length>1?`<select data-tryslot="${H(ind.id)}|${H(a.id)}" aria-label="穿戴位置">${a.slots.map(k=>`<option value="${H(k)}"${on.slot===k?' selected':''}>${H(wearName(k))}</option>`).join('')}</select>`:''}${bad?'<span class="tiny" style="color:var(--danger)">不能戴</span>':''}`;}).join('')}</div>
   <div class="rolllook-cv" id="try-cv-${H(ind.id)}" style="margin-top:8px"></div><div class="row" style="margin-top:6px"><button class="g mini" data-act="tryDl" data-id="${H(ind.id)}">下載 PNG（原尺寸）</button><button class="g mini" data-act="tryCopy" data-id="${H(ind.id)}" title="複製這隻的外觀資料，可以貼到公開頁的養殖艙">複製外觀資料</button></div></div></details>`;}
 async function tryCanvas(ind,scale){const T=tryTarget(ind);const items=tryState(ind).map(x=>({a:accById(x.id),slot:x.slot})).filter(x=>x.a);return accCompose(T,palOf(ind),items,{scale,ind});}
 async function tryRender(ind){const box=document.getElementById('try-cv-'+ind.id);if(!box)return;const T=tryTarget(ind);const tk=++TRY_TK;try{const c=await tryCanvas(ind,Math.min(1,520/T.w,520/T.h));if(tk!==TRY_TK)return;c.className='look-cv';box.innerHTML='';box.appendChild(c);}catch(e){box.innerHTML='<span class="tiny muted">預覽失敗</span>';}}
@@ -3080,11 +3185,11 @@ function sgEditorSelect(kind,root){const subs=subList(kind);if(!subs.length)retu
   const t=document.createElement('template');t.innerHTML=first?`<div class="row sgselrow"><label class="f">子分類<select data-sgsel="${kind}">${opt(o.sub||'')}</select></label></div>`:`<label class="f">子分類<select data-sgsel="${kind}">${opt(o.sub||'')}</select></label>`;
   const el=t.content.firstElementChild;el.querySelector('select').__sgObj=o;if(first)host.after(el);else host.insertBefore(el,host.firstChild);});}
 function sgMgrHtml(kind){const subs=subList(kind);const A=sgArr(kind);const cnt=id=>A.filter(x=>(x.sub||'')===id).length;const open=!!UI['sgmgr_'+kind];
- const rows=subs.map(s=>`<tr class="sgrow" data-sgrow="${kind}|${H(s.id)}"><td><button type="button" class="dndh rowh" title="按住拖曳調整子分類順序" aria-label="拖曳調整順序">⋮⋮</button></td><td><input class="m" data-sgf="${kind}|${H(s.id)}|n" value="${H(s.n)}" aria-label="名稱"></td><td><input class="m" data-sgf="${kind}|${H(s.id)}|en" value="${H(s.en||'')}" placeholder="選填" aria-label="English"></td><td class="num">${cnt(s.id)}</td>
+ const rows=subs.map(s=>`<tr class="sgrow" data-sgrow="${kind}|${H(s.id)}"><td><button type="button" class="dndh rowh" title="按住拖曳調整子分類順序" aria-label="拖曳調整順序">⋮⋮</button></td><td><input class="m" data-sgf="${kind}|${H(s.id)}|n" value="${H(s.n)}" aria-label="名稱"></td><td><input class="m" data-sgf="${kind}|${H(s.id)}|en" value="${H(s.en||'')}" placeholder="選填" aria-label="English"></td>${kind==='acc'? `<td><input class="m" data-sgf="acc|${H(s.id)}|dc" value="${H(s.dc||'')}" placeholder="空白＝自動" aria-label="DC 卡片開場白"></td>`:''}<td class="num">${cnt(s.id)}</td>
   <td><label class="tiny st-chk" title="在子分類名稱旁顯示 NEW"><input type="checkbox" data-sgf="${kind}|${H(s.id)}|isNew"${s.isNew?' checked':''}>NEW</label></td><td><label class="tiny st-chk" title="打開頁面時是否展開；檢視者仍可自己收起或展開"><input type="checkbox" data-sgf="${kind}|${H(s.id)}|open"${s.open!==false?' checked':''}>預設展開</label></td>
   <td><button class="x mini" data-act="sgDel" data-k="${kind}" data-id="${H(s.id)}">${UI.confirm==='sgDel'+kind+s.id?(cnt(s.id)?`確定？${cnt(s.id)} 項會移到未分類`:'確定刪除？'):'刪除'}</button></td></tr>`).join('');
  return`<details class="fold2 sgmgr" data-sgmgr="${kind}" data-tog="sgmgr_${kind}"${open?' open':''}><summary>子分類${subs.length?`（${subs.length}）`:''}</summary><div class="fin"><p class="tiny muted" style="margin-top:0">子分類的順序就是公開頁的順序（按住 ⋮⋮ 拖曳調整），檢視者不能改。清單用「${kind==='loc'?'原本順序':'預設順序'}」顯示時，也可以直接把項目拖到另一個子分類。檢視者選了其他排序方式時不分子分類。${kind==='acc'?'飾品的子分類全站共用。':''}</p>
-  ${subs.length?`<div class="tw"><table class="sgtbl"><tr><th></th><th>名稱</th><th>English</th><th class="num">項目</th><th>標籤</th><th>公開頁</th><th></th></tr>${rows}</table></div>`:''}
+  ${subs.length?`<div class="tw"><table class="sgtbl"><tr><th></th><th>名稱</th><th>English</th>${kind==='acc'?'<th title="系列版 DC 卡片最上面那一段；只有後台看得到">DC 開場白</th>':''}<th class="num">項目</th><th>標籤</th><th>公開頁</th><th></th></tr>${rows}</table></div>`:''}
   <div class="row" style="margin-top:8px"><button class="g" data-act="sgAdd" data-k="${kind}">＋ 新增子分類</button></div></div></details>`;}
 function dndStart(e,h){const u=h.closest('.sgu,.sgrow');if(!u)return;e.preventDefault();e.stopPropagation();const r=u.getBoundingClientRect();
  const g=u.matches('tr')?document.createElement('div'):u.cloneNode(true);if(u.matches('tr')){g.className='dnd-rowghost';g.textContent=(u.querySelector('input')||{}).value||'';}
@@ -3818,6 +3923,8 @@ async function tpvHabOrgs(){if(typeof rmWallRig!=='function')return 0;let n=0;co
    TPVO.k.set(kk,sig);TPVO.bad.delete(kk);n++;}catch(e){TPVO.bad.set(kk,sig);console.warn('量圖層位置失敗：',h.code,e);}}
  return n;}
 function tpvHabOrgOf(l,code,sig){if(!l||(typeof amIsFloorLayer==='function'&&amIsFloorLayer(l)))return null;const kk=spKey(S)+'|'+code;if(TPVO.bad.get(kk)===sig)return null;if(TPVO.k.get(kk)!==sig)return'stale';let o=TPVO.m.get(l);if(!o&&l.id){const ik=kk+'|'+l.id;if(!TPVO.mi.has(ik))return'stale';o=TPVO.mi.get(ik);}return o?{gx:o.gx,gy:o.gy,U:o.U}:null;}
+function tpvHabOrgKeep(o,org,sig){if(org!=='stale'&&(org||sig==null))return org;const v=o&&o.pv;if(!v||v.ps!==sig)return org; if(!v.org)return null;return isFinite(+v.org.gx)&&isFinite(+v.org.gy)&&+v.org.U>0?{gx:+v.org.gx,gy:+v.org.gy,U:+v.org.U}:org;}
+function tpvArtSp(art){const L=STORE.species||[];if(art&&art.sp){const q=L.find(q=>spKey(q)===art.sp);if(q)return q;}if(!art||!art.pose)return S;const has=()=>(looksCfg().poses||[]).some(p=>p.id===art.pose); try{if(has())return S;}catch(e){}return L.find(q=>{if(q===S)return false;try{return withSpecies(q,has);}catch(e){return false;}})||S;}
 function tpvOrgSig(o){return'o'+[o.gx,o.gy,o.U].map(v=>Math.round(v*10)/10).join(',');}
 function okGen(){const b=crypto.getRandomValues(new Uint8Array(16));return okFmt([...b].map(x=>OK_A[x&31]).join(''));}
 async function okKid(k){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',okEnc('algarance-kid|'+okNorm(k))));return[...h].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -3827,9 +3934,9 @@ async function okSeal(k,obj){const key=await okAes(k);const iv=crypto.getRandomV
 async function okOpen(k,d){const key=await okAes(k);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:okUnb64(d.iv)},key,okUnb64(d.ct));return JSON.parse(new TextDecoder().decode(pt));}
 function okPayload(w){const inds=[];
  ownerInds(w.id).forEach(({sp,ind})=>withSpecies(sp,()=>{const p=pubCfg(sp);if(!p.on||p.tryon===0)return;const lk=pubLook(ind);const po=poseOf(ind);if(!lk&&!po)return;
-  inds.push({sp:spKey(sp),id:ind.id,nick:ind.nick||'',sex:ind.sex,look:lk||null,pose:lk?'':po.id,pal:lk?null:palOf(ind), wear:indAcc(ind,spKey(sp)).filter(x=>instOwner(x)===w.id).map(x=>({acc:x.acc,slot:x.slot})), ...(indRoomAnim(ind)?{rm:indRoomAnim(ind)}:{})});}));
+  inds.push({sp:spKey(sp),id:ind.id,nick:ind.nick||'',sex:ind.sex, ...(accSubUsed(spKey(sp))?{vc:variantOf(ind)}:{}),look:lk||null,pose:lk?'':po.id,pal:lk?null:palOf(ind), wear:indAcc(ind,spKey(sp)).filter(x=>instOwner(x)===w.id).map(x=>({acc:x.acc,slot:x.slot})), ...(indRoomAnim(ind)?{rm:indRoomAnim(ind)}:{})});}));
  const A=ownerAssets(w.id);const accs={};[...new Set(A.inst.map(x=>x.acc))].forEach(id=>{const a=accById(id);if(!a)return;const arts=accArtsFull(a);if(!arts.length)return; const {claim:_cl,...cp}=catPub(a,'acc');
-  accs[id]={id:a.id,name:a.name,kind:a.kind||'',...cp,slots:(a.slots||[]).map(k=>({k,n:wearName(k)})),species:a.species,wear:{},arts,...accColPub(a),n:A.inst.filter(x=>x.acc===id).length};});
+  accs[id]={id:a.id,name:a.name,kind:a.kind||'',...cp,slots:(a.slots||[]).map(k=>({k,n:wearName(k)})),species:a.species,...accSubPub(a),wear:{},arts,...accColPub(a),n:A.inst.filter(x=>x.acc===id).length};});
   let rooms={};try{if(typeof mrPayload==='function')rooms=mrPayload(w);}catch(e){console.error(e);}
   const done=claimDoneFor(w); const sk=stkOwned(w); const {cg,own}=okCalcPl(w);return{v:1,owner:{id:w.id,name:w.name||''},inds,accs,rooms,cg,own,...(done.length?{claimDone:done}:{}),...(sk.length?{stk:sk}:{})};}
 function okBuild(w,K,pl,sig){const bk=K.kid+'|'+sig;if(OKEY.busy.has(bk))return OKEY.busy.get(bk);if(!okReady()){OKEY.err.set(w.id,'這個瀏覽器不支援加密');return null;}
@@ -3894,8 +4001,8 @@ function farmCtx(){const spk=spKey(S);
  FARM.saved={site:PUB.site,cur:PUB.cur,sp:PUB.sp,inds:PUB.inds,acc:PUB.acc,okv:{k:OKV.k,kid:OKV.kid,data:OKV.data,err:OKV.err,tried:OKV.tried}};
  PUB.site={...(PUB.site||{}),wear:STORE.wear.map(wearFit),accSub:pubSub(STORE.accSub),species:[{key:spk,seg:spSeg(S),name:spLabel(S)}]};
  PUB.cur=spk;PUB.sp={key:spk,name:spLabel(S),paper:paperPub()};PUB.inds=[];
- PUB.acc=STORE.acc.map(a=>({id:a.id,name:a.name,kind:a.kind||'',...catPub(a,'acc'),slots:(a.slots||[]).map(k=>({k,n:wearName(k)})),species:a.species,wear:{},arts:accArtsFull(a),...accColPub(a)}));
- const inds=S.inds.map(ind=>{const lk=farmLook(ind);const po=poseOf(ind);if(!lk&&!po)return null;return{sp:spk,id:ind.id,nick:ind.nick||'',sex:ind.sex,look:lk,pose:lk?'':po.id,pal:lk?null:palOf(ind),wear:indAcc(ind,spk).map(x=>({acc:x.acc,slot:x.slot}))};}).filter(Boolean);
+ PUB.acc=STORE.acc.map(a=>({id:a.id,name:a.name,kind:a.kind||'',...catPub(a,'acc'),...limPub(a),slots:(a.slots||[]).map(k=>({k,n:wearName(k)})),species:a.species,...accSubPub(a),wear:{},arts:accArtsFull(a),...accColPub(a)}));
+ const inds=S.inds.map(ind=>{const lk=farmLook(ind);const po=poseOf(ind);if(!lk&&!po)return null;return{sp:spk,id:ind.id,nick:ind.nick||'',sex:ind.sex,vc:variantOf(ind),look:lk,pose:lk?'':po.id,pal:lk?null:palOf(ind),wear:indAcc(ind,spk).map(x=>({acc:x.acc,slot:x.slot}))};}).filter(Boolean);
  OKV.data={v:1,adm:1,owner:{id:'',name:SHOP_NAME},inds,accs:Object.fromEntries(PUB.acc.filter(a=>a.arts.length).map(a=>[a.id,{...a}]))};OKV.tried=true;FARM.on=true;}
 function farmRestore(){if(!FARM.on)return;const s=FARM.saved||{};PUB.site=s.site;PUB.cur=s.cur;PUB.sp=s.sp;PUB.inds=s.inds||[];PUB.acc=s.acc;if(s.okv)Object.assign(OKV,s.okv);FARM.on=false;FARM.saved=null;PTRY.B={};PTRY.on=[];PTRY.hist=[];PTRY.src='';PTRY.psd=null;}
 async function farmOpen(id){if(document.body.classList.contains('visitor')){toast('請先回到管理畫面');return;}if(FARM.on)farmRestore();farmCtx(); podLoad();podReset();PTRY.err='';PTRY.on=[];PTRY.hist=[];PTRY.cat='all';PTRY.B={};
@@ -4306,6 +4413,7 @@ function txDelSub(code){const vs=S.variants||[];const i=vs.findIndex(v=>v.code==
  S.loci.forEach(l=>l.alleles.forEach(a=>{if(a.vf&&code in a.vf)delete a.vf[code]; if(a.vfx&&code in a.vfx){delete a.vfx[code];if(!Object.keys(a.vfx).length)delete a.vfx;}}));
  S.inds.forEach(x=>{if(x.variant===code)x.variant='';if(x.origin===code)x.origin='';});
  (S.breeds||[]).forEach(b=>{if(b.promoted===code){delete b.promoted;b.sub='';}else if(b.sub===code)b.sub='';});
+ accSubRename(spKey(S),code,''); 
  if(S.models&&code in S.models){const m={...S.models};delete m[code];S.models=m;}
  const L=S.looks;if(L&&L.def&&code in L.def)delete L.def[code];
  if(L&&Array.isArray(L.poses))L.poses.forEach(p=>{if(Array.isArray(p.vars)&&p.vars.includes(code)){const r=p.vars.filter(c=>c!==code);if(r.length)p.vars=r;}});
@@ -4365,9 +4473,10 @@ function pstPerm(){ if(pstRoomOn())return PST.room.perm;const OK=okCur();const s
  const who=OK&&OK.owner?String(OK.owner.name||OK.owner.id||'').trim():'';const f=typeof ofInfo==='function'?ofInfo():null;
  if(f&&f.official)return{full:true,who:who||'OWNER',code:f.code||'',id:f.b.id||'',why:''};
  return{full:false,who:who||'PREVIEW',code:'',id:'',why:!OK?`輸入${TERMS.owner}鑰匙並選擇自己的個體後，才能下載與自由排版`:f?f.why:'選擇自己的個體後，才能下載與自由排版'};}
+function pstPubInd(id){if(!id||typeof S==='undefined'||!S||!Array.isArray(S.inds)||typeof pubInd!=='function')return null;const ind=S.inds.find(i=>i.id===id);if(!ind)return null;let x=PST_PUBI.get(ind);if(!x){try{x=pubInd(ind,pubCfg(),secretSet());}catch(e){x=null;}if(x)PST_PUBI.set(ind,x);}return x||null;}
 function pstText(P){const i=P.info;const t=PST.t;const nm=i.nick||i.id||'Fitting Room';
  const words=[...i.worn.map(a=>a.name||a.id),...String(i.trEn||'').split(/[\s,·／/]+/)].map(s=>String(s).trim()).filter(Boolean);
- return{title:String(t.title||'').trim()||nm,sub:String(t.sub||'').trim()||[i.id,i.sp,i.habName].filter(Boolean).join(' · ')||'Algarance Bio-Enhancement & Breeding Center',
+ return{title:String(t.title||'').trim()||nm,sub:String(t.sub||'').trim()||[i.id||(i.tpl||{}).id,i.sp,i.habName].filter(Boolean).join(' · ')||'Algarance Bio-Enhancement & Breeding Center',
   tag:String(t.tag||'').trim()||(P.T.tag||'WEAR, COLOR AND LAYER EVERY PIECE'),words:(String(t.words||'').trim()?String(t.words).split(/[,，、\n]+/).map(s=>s.trim()).filter(Boolean):words).slice(0,14)};}
 function pstCv(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c;}
 function pstCache(k,make){if(PST.cache.has(k))return PST.cache.get(k);const v=make();PST.cache.set(k,v);if(PST.cache.size>40)PST.cache.delete(PST.cache.keys().next().value);return v;}
@@ -4383,7 +4492,7 @@ function pstArtDraw(x,w,h,P,o){o=o||{};const a=P.art;if(!a)return;const am=P.am|
  if(fill&&(am.fx==null||am.fy==null)){const hd=pstHead(a);const cl=(v,lo)=>lo>=0?lo/2:Math.max(lo,Math.min(0,v));ox=am.fx==null?cl(w*.5-hd.x*dw,w-dw):(w-dw)*(+am.fx/100);oy=am.fy==null?cl(h*.36-hd.y*dh,h-dh):(h-dh)*(+am.fy/100);}
  else{const fx=fill?+am.fx/100:.5,fy=fill?+am.fy/100:.5;ox=(w-dw)*fx;oy=(h-dh)*fy;}
   if(fill)PST.amEff={fx:Math.abs(w-dw)>.5?ox/(w-dw)*100:50,fy:Math.abs(h-dh)>.5?oy/(h-dh)*100:50,rx:(w-dw)/w,ry:(h-dh)/h};
- x.save(); if(a.__px)x.imageSmoothingEnabled=false;const X=(o.ox||0)+ox,Y=(o.oy||0)+oy;
+ x.save(); if(a.__px)x.imageSmoothingEnabled=false;const X=(o.ox||0)+ox,Y=(o.oy||0)+oy; if(o.rec)o.rec(x.getTransform().translate(X,Y),k);
   const pp=P.pop;if(pp&&pp.m!=='dim'&&pp.kind(a)==='ind'){const bg=pp.bg(x,X,Y,dw,dh);if(pp.m==='plate'){const b=pp.box(a);x.fillStyle=pp.plateCol(a,bg);x.fillRect(X+b.x*k,Y+b.y*k,b.w*k,b.h*k);}}
  if(o.shadow&&!fill){x.shadowColor=o.shadow;x.shadowBlur=Math.min(w,h)*.05;x.shadowOffsetY=Math.min(w,h)*.02;}
  if(pp&&pp.m==='line'&&pp.kind(a)==='ind'){const q=pp.line(a,dw,dh,Math.max(1,Math.round(pp.U*6)),pp.ink(pp.bg(x,X,Y,dw,dh)));x.drawImage(q.c,X-q.p,Y-q.p,q.c.width,q.c.height);x.shadowColor='transparent';}x.drawImage(a,X,Y,dw,dh);x.restore();}
@@ -4408,7 +4517,7 @@ function pstWm(x,W,H,perm,mode,vs){const U=Math.min(W,H)/1000,S=Math.min(W,H);co
  
 
  const N1='ALGARANCE',N2='BIO-ENHANCEMENT & BREEDING CENTER';const mw=(L,f,ls)=>{x.font=`700 ${f}px ${PF.mono}`;pstLs(x,`${f*ls}px`);return Math.max(...L.map(s=>x.measureText(s).width));};
- if(mode==='full'||!perm.full){x.translate(W/2,H/2);x.rotate(-Math.PI/7.5);const L=[`${N1} · ${who}`,N2];let fs=Math.round(U*(perm.full?20:24));let w0=mw(L,fs,.14);
+ if(mode!=='box'&&(mode==='full'||!perm.full)){x.translate(W/2,H/2);x.rotate(-Math.PI/7.5);const L=[`${N1} · ${who}`,N2];let fs=Math.round(U*(perm.full?20:24));let w0=mw(L,fs,.14);
    const kf=Math.min(1,S*.6/(w0+fs*2.4),S*.96/(w0*2+fs*2.4));if(kf<1){fs=Math.max(Math.round(U*8),Math.floor(fs*kf));w0=mw(L,fs,.14);}
   const tw=w0+fs*2.4,lh=fs*1.3,rs=fs*5.4,D=Math.hypot(W,H); x.textAlign='left';x.textBaseline='middle';
   x.lineWidth=Math.max(1,fs/14);for(let k=-Math.ceil(D/2/rs)-1;k*rs<D/2+rs;k++)for(let n=-Math.ceil(D/2/tw)-1;n*tw<D/2+tw;n++)L.forEach((s,j)=>{const r=k*rs,c=((k&1)?0:tw/2)+n*tw-w0/2;const y=r+(j-.5)*lh;x.strokeStyle=`rgba(0,0,0,${perm.full?.10:.16})`;x.strokeText(s,c,y);x.fillStyle=`rgba(255,255,255,${perm.full?.16:.24})`;x.fillText(s,c,y);});
@@ -4418,6 +4527,7 @@ function pstWm(x,W,H,perm,mode,vs){const U=Math.min(W,H)/1000,S=Math.min(W,H);co
  const nm=`© ${who} · ${N1} ${N2}`,vf=perm.code?`驗證 ${perm.id} · ${perm.code}`:'';const lim=W-U*44;let fs=Math.round(U*15);let L=[vf?nm+' · '+vf:nm];let tw=mw(L,fs,.12);
  if(tw+fs*1.2>lim){const f2=Math.floor(fs*lim/(tw+fs*1.2));if(f2>=U*11)fs=f2;else{L=vf?[nm,vf]:[`© ${who} · ${N1}`,N2];tw=mw(L,fs,.12);if(tw+fs*1.2>lim)fs=Math.max(6,Math.floor(fs*lim/(tw+fs*1.2)));}tw=mw(L,fs,.12);}
  const pad=fs*.6,lh=fs*1.3,bh=fs+lh*(L.length-1)+pad*2;
+  if(mode==='box'){x.restore();return{x:W-tw-pad*2-U*22,y:H-bh-U*22,w:tw+pad*2,h:bh};}
  x.fillStyle='rgba(10,10,14,.62)';x.fillRect(W-tw-pad*2-U*22,H-bh-U*22,tw+pad*2,bh);x.fillStyle='rgba(255,255,255,.92)';x.textBaseline='middle';L.forEach((s,j)=>x.fillText(s,W-tw-pad-U*22,H-U*22-pad-fs/2-(L.length-1-j)*lh));
   
  const y0=vs?vs.y0:H*.05,y1=vs?vs.y1:H*.95,len=Math.max(1,y1-y0);let V=[`${N1} ${N2} · ${who}`];let fv=Math.round(U*15);let vw=mw(V,fv,.12);
@@ -4481,7 +4591,8 @@ async function pstRender_f0940(W,H,final){ if(pstHero())heroPst('sync');const T=
     pxLine:(f,col)=>memo(f,'px'+col,()=>{const w=f.width+2,h=f.height+2;const s=pstCv(w,h);const g=s.getContext('2d',{willReadFrequently:true});g.drawImage(f,1,1);const A=mask(s,110);const id=g.getImageData(0,0,w,h),d=id.data;const [R0,G0,B0]=rgb(col);
      for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(A[i])continue;if((x>0&&A[i-1])||(x<w-1&&A[i+1])||(y>0&&A[i-w])||(y<h-1&&A[i+w])){d[i*4]=R0;d[i*4+1]=G0;d[i*4+2]=B0;d[i*4+3]=255;}}g.putImageData(id,0,0);s.__px=1;return s;}),
      
-    box:f=>memo(f,'box',()=>{const b=alphaBox(f)||{x:0,y:0,w:f.width,h:f.height};return{x:b.x-b.w*.06,y:b.y-b.h*.06,w:b.w*1.12,h:b.h*1.12};}),
+     
+    box:f=>{const k=rm?P.pop.kind(f):'';const F=k&&R.L[k]&&R.L[k].frames.length>1?R.L[k].frames:null;const f0=F?F[0]:f;return memo(f0,F?'boxU'+F.length:'box',()=>{let u=null;for(const g of F||[f]){const b=alphaBox(g);if(!b)continue;u=u?{x0:Math.min(u.x0,b.x),y0:Math.min(u.y0,b.y),x1:Math.max(u.x1,b.x+b.w),y1:Math.max(u.y1,b.y+b.h)}:{x0:b.x,y0:b.y,x1:b.x+b.w,y1:b.y+b.h};}const b=u?{x:u.x0,y:u.y0,w:u.x1-u.x0,h:u.y1-u.y0}:{x:0,y:0,w:f.width,h:f.height};return{x:b.x-b.w*.06,y:b.y-b.h*.06,w:b.w*1.12,h:b.h*1.12};});},
     plateCol(f,bg){const key=rm?R.L[P.pop.kind(f)]||f:f;const PP=PST.popPal||(PST.popPal=new WeakMap());let pal=PP.get(key);
      if(!pal){const id=P.info&&P.info.id;const ind=id?((typeof S!=='undefined'&&S&&S.inds)||[]).find(i=>i.id===id)||((typeof PUB!=='undefined'&&PUB.inds)||[]).find(i=>i.id===id):null;
       if(ind&&ind.pal&&Object.values(ind.pal).some(isHex)&&typeof palOf==='function')pal=Object.values(palOf(ind)).filter(isHex);
@@ -4489,9 +4600,14 @@ async function pstRender_f0940(W,H,final){ if(pstHero())heroPst('sync');const T=
        pal=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>'#'+[k>>8&15,k>>4&15,k&15].map(v=>(v*16+8).toString(16).padStart(2,'0')).join(''));}
       if(!pal.length)pal=['#ffffff','#111111'];PP.set(key,pal);}
      return pal.slice().sort((a,b)=>con(rgb(b),bg)-con(rgb(a),bg))[0];}};}}
- P.am=pstAm();if(PST.theme==='card'||T.accs)P.accs=await pstAccList(info);const c=pstCv(W,H);const x=c.getContext('2d');x.imageSmoothingQuality='high';const E=T.plan(W,H,P.lay,P);P.E=E;
+ P.am=pstAm(); if(!(P.am.mode==='fill'&&T.fillRect))P.am={...P.am,s:1};if(PST.theme==='card'||T.accs)P.accs=await pstAccList(info);const c=pstCv(W,H);const x=c.getContext('2d');x.imageSmoothingQuality='high';const E=T.plan(W,H,P.lay,P);P.E=E;
   if(pstRoomOn()){const u0=pstRoomUse()[0];E.forEach(e=>{if(e.id!=='art'&&e.id!=='hab')return;const k=e.lyr||u0;if(k==='ind')e.n=pstHero()?TERMS.mainImg:'生物';else if(k==='hab')e.n='棲息地';});}
- if(T.post)T.post(E,P,W,H);{const A=E.find(e=>e.id==='art');const FR=A&&P.am.mode==='fill'&&T.fillRect?T.fillRect(W,H,P):null;if(FR){Object.assign(A,{x:FR[0],y:FR[1],w:FR[2],h:FR[3],r:0});A.draw=(x,w,h)=>{x.save();x.beginPath();x.rect(0,0,w,h);x.clip();pstArtDraw(x,w,h,P,{fill:true});x.restore();};E.splice(E.indexOf(A),1);E.unshift(A);A.pan=true;}}
+ if(T.post)T.post(E,P,W,H);{const A=E.find(e=>e.id==='art');const FR=A&&P.am.mode==='fill'&&T.fillRect?T.fillRect(W,H,P):null;if(FR){Object.assign(A,{x:FR[0],y:FR[1],w:FR[2],h:FR[3],r:0});
+  
+
+  const lk=pstRoomOn()?(A.lyr||(pstRoomUse().includes('ind')?'ind':'')):'';
+  A.draw=(x,w,h)=>{const a=lk&&P.art===art&&pstRoomUse()[0]!==lk?pstLayerCv(lk)||P.art:P.art;const Q=a===P.art?P:Object.assign(Object.create(P),{art:a});x.save();x.beginPath();x.rect(0,0,w,h);x.clip();pstArtDraw(x,w,h,Q,{fill:true,rec:(m,k)=>{P._artM=m;P._artK=k;}});x.restore();};
+   E.splice(E.indexOf(A),1);const hb=E.filter(e=>e.id==='hab'||e.id==='band').pop();E.splice(hb?E.indexOf(hb)+1:0,0,A);A.pan=true;}}
   
   if(T.artTop!==false){['hab','art'].forEach(id=>{const e=E.find(q=>q.id===id);if(e&&!e.pan){E.splice(E.indexOf(e),1);E.push(e);}});}
   else{const A=E.find(q=>q.id==='art');if(A&&!A.pan){const ov=new Set(T.over||[]);const mv=E.slice(E.indexOf(A)+1).filter(e=>!ov.has(e.id));mv.forEach(e=>E.splice(E.indexOf(e),1));E.splice(E.indexOf(A),0,...mv);}}
@@ -4534,6 +4650,12 @@ function pxArt(x,f,X,Y,w,h,u,o){if(!f)return null;o=o||{};const ay=o.ay!=null?o.
  else if(pp&&kd==='ind'){const bg=pp.bg(x,r[0],r[1],dw,dh);const cs=dw/src.width;if(pp.m==='line'){dr=pp.pxLine(src,pp.ink(bg));rr=[r[0]-cs,r[1]-cs,dw+cs*2,dh+cs*2];x.imageSmoothingEnabled=false;}else if(pp.m==='plate'){const b=pp.box(src);const sn=v=>Math.round(v)*cs;x.fillStyle=pp.plateCol(src,bg);x.fillRect(r[0]+sn(b.x),r[1]+sn(b.y),sn(b.w),sn(b.h));}}
   if(typeof o.under==='function')o.under(x,r,f,src);
  x.drawImage(dr,rr[0],rr[1],rr[2],rr[3]);x.restore();return r;}
+function pxFootOf(f){if(!f)return null;if(f.__foot!=null)return[f.__foot,f.__footCy];const L=typeof PST!=='undefined'&&PST.room&&PST.room.L&&PST.room.L.ind;return L&&L.foot!=null&&L.frames.includes(f)?[L.foot,L.footCy!=null?L.footCy:L.foot]:null;}
+function pxShadowMask(src,c,hpg,ft){const W=src.width,H=src.height;if(!W||!H)return null; const o=pstCv(W,H);o.__probe=1;let fd;try{const g=o.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0);fd=g.getImageData(0,0,W,H);}catch(e){return null;}
+ const a=fd.data;let y1=-1;for(let y=H-1;y>=0&&y1<0;y--)for(let i=0;i<W;i++)if(a[(y*W+i)*4+3]>40){y1=y;break;}if(y1<0)return null;
+ const fo=ft?Math.round(ft[0]):y1+1,fc=ft?Math.round(ft[1]):y1+1;const hB=Math.max(2,hpg),m=pstCv(W,Math.max(H,fc)+Math.ceil(hB)+2);m.__probe=1;const rgb=String(c).match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i);
+ const r=amShadow(m.getContext('2d'),o,fd,fo,0,fc,0,hB/.05,true,rgb?[parseInt(rgb[1],16),parseInt(rgb[2],16),parseInt(rgb[3],16)]:[0,0,0],W);amCvFree(o);return r?m:null;}
+function pxShadowUnder(c,u,hp,al){return(x,r,f,src)=>{const s=src||f;const F0=pxFootOf(f);const sc=f&&s!==f?s.height/f.height:1;const m=pxShadowMask(s,c,hp/u,F0?[F0[0]*sc,F0[1]*sc]:null);if(!m)return;const k=r[2]/s.width;x.save();x.imageSmoothingEnabled=false;x.globalAlpha=Math.min(1,(al==null?.5:al)/.5);x.drawImage(m,r[0],r[1],m.width*k,m.height*k);x.restore();amCvFree(m);};}
 function pxSpr(g,k,X,Y,line,fill){const L=PX_SPR[k];L.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;g.fillStyle=ch==='O'?fill:line;g.fillRect(X+x,Y+y,1,1);}));}
 function pxWin(g,w,h,C,title){g.fillStyle=pxMix(C.line,C.bg,.55);g.fillRect(2,2,w-2,h-2);const W=w-2,H=h-2;g.fillStyle=C.line;g.fillRect(0,0,W,H);g.fillStyle=C.panel;g.fillRect(1,1,W-2,H-2);
  g.fillStyle=C.head;g.fillRect(2,2,W-4,10);g.fillStyle=C.line;g.fillRect(2,12,W-4,1);if(title){const f=pxFit(title,W-20,{s:8,f:PXF.lab});pxText(g,f.t,5,3,{...f,c:C.text});}
@@ -4651,8 +4773,8 @@ function pstOutHtml(part){const perm=pstPerm();const rm=pstRoomOn();const R=PST.
   :'<p class="tiny muted pst-wmn">預覽固定使用全屏浮水印。</p>';
  if(!perm.full)return`<div class="pod-shootbar pst-dlbar"><button type="button" class="b pod-shot ptry-dl" disabled>下載 <small>Download</small></button><span class="tiny muted">${H(perm.why)}。預覽有全屏浮水印、不能下載。</span></div>`;
  if(pstHero())return heroPst('ui','bar');
- const sep=rm&&(R.hasHab||R.hasInd);const pop=PST.pop||''; 
- return`<div class="pod-shootbar pst-dlbar">${rm?`<div class="seg pod-seg pst-fmt" role="group" aria-label="輸出格式"><button type="button" data-pst="fmt|gif" aria-pressed="${gif}">GIF</button><button type="button" data-pst="fmt|png" aria-pressed="${!gif}">PNG</button></div>`:''}<button type="button" class="b pod-shot ptry-dl" data-pst="dl">下載 ${gif?'GIF':'PNG'} <small>Download</small></button><button type="button" class="b pod-shot pst-odlb" data-odl="open" aria-haspopup="dialog">下載物資原圖</button>${sep?`<div class="pst-dlm"><button type="button" class="g mini pst-popb pst-dlmb" data-pst="pop|dlm" aria-expanded="${pop==='dlm'}" aria-controls="pst-pop-dlm" aria-label="更多下載方式" title="更多下載方式">⋯</button><div class="pst-pop pst-pop-dlm" id="pst-pop-dlm" role="dialog" aria-label="更多下載方式"${pop==='dlm'?'':' hidden'}><span class="pod-rl">分開下載</span>${R.hasInd?'<button type="button" class="g mini" data-pst="rdl|ind">只有生物 GIF</button>':''}${R.hasHab?'<button type="button" class="g mini" data-pst="rdl|hab">只有棲息地 GIF</button>':''}</div></div>`:''}</div>`;}
+ const pop=PST.pop||''; 
+ return`<div class="pod-shootbar pst-dlbar">${rm?`<div class="seg pod-seg pst-fmt" role="group" aria-label="輸出格式"><button type="button" data-pst="fmt|gif" aria-pressed="${gif}">GIF</button><button type="button" data-pst="fmt|png" aria-pressed="${!gif}">PNG</button></div>`:''}<button type="button" class="b pod-shot ptry-dl" data-pst="dl">下載 ${gif?'GIF':'PNG'} <small>Download</small></button><button type="button" class="b pod-shot pst-odlb" data-odl="open" aria-haspopup="dialog">下載物資原圖</button><div class="pst-dlm"><button type="button" class="g mini pst-popb pst-dlmb" data-pst="pop|dlm" aria-expanded="${pop==='dlm'}" aria-controls="pst-pop-dlm" title="只下載畫面裡的個體、棲息地，背景透明">去背下載</button><div class="pst-pop pst-pop-dlm" id="pst-pop-dlm" role="dialog" aria-label="去背下載"${pop==='dlm'?'':' hidden'}><span class="pod-rl">去背下載（透明背景，不含排版）</span>${ [['ind','個體',!rm||R.hasInd,'個體'],['hab','棲息地',rm&&R.hasHab,'棲息地'],['room','個體＋棲息地',rm&&R.hasInd&&R.hasHab,rm&&R.hasHab?'個體':'棲息地']].map(([k,n,on,no])=>`<div class="pst-dlr"><span>${n}</span>${on?`<button type="button" class="g mini" data-pst="rdl|${k}" aria-label="${n} GIF 動態">GIF 動態</button><button type="button" class="g mini" data-pst="rdl|${k}|png" aria-label="${n} PNG 靜態">PNG 靜態</button>`:`<span class="tiny muted">先在「畫面裡有」打開${no}</span>`}</div>`).join('')}<p class="tiny muted">用現在的視角與穿搭；PNG 是按下時預覽的那一格。</p></div></div></div>`;}
 function pstEtb(){const box=document.getElementById('pst-cv');if(box){const old=box.querySelector('.pst-etb');if(old)old.remove();}pstLayersRefresh();}
 function pstRegen(view){const R=PST.room;if(!R)return;const keep=view&&R.src==='pod'&&!!R.px===!!POD.live&&R.L.ind&&!R.L.ind.part0?R.L.ind:null;R.px=POD.live;R.yaw=R.hasHab?podClamp(POD.cam.yaw,podLim().yaw):null;R.L=keep?{ind:keep}:{};R.P={};R.gen++;R.k=0;PST.sel='';pstShow();}
 async function pstReshoot(kind,part){ if(PST.reshoot)return;PST.reshoot=true;const cv=document.getElementById('pst-cv');if(cv)cv.setAttribute('aria-busy','true');let ok=false;try{ok=await pstReshootRun(kind,part);}finally{PST.reshoot=false;const c2=document.getElementById('pst-cv');if(c2)c2.removeAttribute('aria-busy');}return ok;}
@@ -4985,7 +5107,9 @@ function pstCss477(){if(typeof document==='undefined'||document.getElementById('
 #tryon .tryon-box.ax73.pst-477 .pst-dlbar>.tiny{flex-basis:100%}
 #tryon .tryon-box.ax73.pst-477 .pst-dlbar:has(>.tiny){flex-wrap:wrap}
 #tryon .pst-477 .pst-dlm{position:relative;flex:none;display:flex}
-#tryon .tryon-box.ax73.pst-477 .pst-dlmb{width:40px;height:auto;padding:0;justify-content:center;font-size:18px}
+#tryon .tryon-box.ax73.pst-477 .pst-dlmb{width:auto;height:auto;padding:0 14px;justify-content:center;white-space:nowrap}
+#tryon .pst-477 .pst-dlr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;margin-top:8px}
+#tryon .pst-477 .pst-dlr>.tiny{grid-column:2/4}
 /* 2026-12-16：「下載物資原圖」和「下載 GIF／PNG」同一層的按鈕，並排；按了跳出選單（0970） */
 /*   上排：格式切換＋⋯；下排：「下載」與「下載物資原圖」各一半 */
 #tryon .tryon-box.ax73.pst-477 .pst-dlbar:has(>.pst-odlb){flex-wrap:wrap}
@@ -5279,6 +5403,52 @@ function wpxTool(){if(window.WPX)return window.WPX;
    else if(t.matches('[data-wpxon]')){const r=(st.rows||[]).find(x=>x.id===t.dataset.wpxon);if(r){r.on=t.checked&&!!r.out;paint();}}});}
  return window.WPX={st,can,encode,upConv,wrap,refs,swap,scan,apply,restore,release,paint,
   html(){bind();return`<h3 style="margin:14px 0 4px">轉成 WebP（縮小素材）</h3><div id="wpx-box">${body()}</div>`;}};}
+function astGuard(){if(typeof ASSETS==='undefined'||!ASSETS)return'這裡沒有雲端素材庫';if(typeof CLOUD==='undefined')return'';
+ if(CLOUD.mode==='visitor')return'公開頁不能刪除素材';if(CLOUD.mode==='boot'||CLOUD.loading)return'雲端資料還沒載入完成';
+ if(CLOUD.conflict)return'同步已暫停（另一個裝置更新了雲端資料），先到「公開與同步」處理';
+ if(CLOUD.blocked)return'同步已暫停（雲端載入失敗，或這個頁面還沒讀過雲端），請重新整理頁面';
+ if(typeof DATA_NEWER!=='undefined'&&DATA_NEWER)return'雲端資料是較新的版本，請重新整理頁面';
+ if(CLOUD.mode==='owner'&&!CLOUD.fromCloud&&!CLOUD.rev)return'這個頁面還沒和雲端同步過';return'';}
+async function astRevSame(){if(typeof CLOUD==='undefined'||CLOUD.mode!=='owner')return true;if(!CLOUD.db)return false;
+ try{const st=await dbTry(()=>CLOUD.db.doc('priv/store').get());const r=st.exists?(st.data()||{}).rev||null:null;return r===(CLOUD.rev||null);}catch(e){return false;}}
+async function astCloudFresh(){if(typeof CLOUD==='undefined'||CLOUD.mode!=='owner')return null;if(!CLOUD.db)throw new Error('讀不到雲端');
+ for(let i=0;CLOUD.busy&&i<240;i++)await new Promise(r=>setTimeout(r,250));if(CLOUD.busy)throw new Error('雲端正在同步，稍後再試');
+ const L0=CLOUD.last,R0=CLOUD.rev,m=new Map();let rev=null,res=null;CLOUD.busy=true;
+ try{CLOUD.last=m;res=await cloudLoadPriv();rev=CLOUD.rev;}
+ catch(e){throw new Error('重新讀取雲端失敗：'+((e&&e.message)||e));}
+ finally{CLOUD.last=L0;CLOUD.rev=R0;CLOUD.busy=false;if(CLOUD.dirty&&!CLOUD.conflict)scheduleSync();}
+ if(!res)throw new Error('雲端沒有資料');if((rev||null)!==(R0||null))throw new Error('雲端資料已經被另一個裝置更新，這個頁面不是最新的；請重新整理頁面');
+ const s=new Set();m.forEach(v=>{String(typeof v==='string'?v:JSON.stringify(v)).replace(/[0-9a-f]{32}/g,x=>{s.add(x);return x;});});return s;}
+function astLogGet(){if(AST_LOG.mem)return AST_LOG.mem;let a=[];try{const x=JSON.parse(localStorage.getItem(AST_LOG.K)||'[]');if(Array.isArray(x))a=x;}catch(e){}AST_LOG.mem=a;return a;}
+function astLogAdd(id,src,a){const L=astLogGet();L.push({id,at:new Date().toISOString(),src,...(a&&a.sizeBytes?{b:+a.sizeBytes}:{}),...(a&&a.createdAt?{c:a.createdAt}:{})});if(L.length>2000)L.splice(0,L.length-2000);
+ try{console.info('[素材刪除]',src,id);}catch(e){}try{localStorage.setItem(AST_LOG.K,JSON.stringify(L));}catch(e){}}
+function astLogHtml(){const L=astLogGet();if(!L.length)return'';const t=s=>{const d=new Date(s);return isNaN(d)?String(s||''):d.toLocaleString();};
+ return`<details class="fold2 ast-log" style="margin-top:6px"${AST_LOG.open?' open':''}><summary class="tiny">刪除紀錄（這個瀏覽器，${L.length} 筆）</summary><div class="tiny" style="max-height:220px;overflow:auto">${L.slice(-300).reverse().map(e=>`<div>${H(t(e.at))}・${H(e.src||'')}・<code>${H(e.id)}</code>${e.b?'・'+mb(e.b):''}</div>`).join('')}</div></details>`;}
+function astImgWalk(fn){const isAst=o=>typeof o.url==='string'&&(/\/_blob\/[0-9a-f]{32}/.test(o.url)||/^[0-9a-f]{32}$/.test(String(o.id||'')));const seg=[];
+ const walk=(o,d)=>{if(!o||typeof o!=='object')return;
+  if(Array.isArray(o)){for(let i=0;i<o.length;i++){const v=o[i];if(!v||typeof v!=='object')continue;seg.push('['+(v.id||v.code||v.k||i)+']');walk(v,d);seg.pop();}return;}
+  if(isAst(o)){const id=imgId(o);if(id)fn(o,id,d,()=>seg.join(''));return;}
+  for(const k of Object.keys(o)){const v=o[k];if(!v||typeof v!=='object')continue;seg.push('.'+k);
+   if(!d&&(k==='pv'||k==='dsp')&&!Array.isArray(v))walk(v,{h:o,k,t:k});
+   else if(!d&&k==='pb2'&&!Array.isArray(v)){for(const kk of Object.keys(v)){seg.push('['+kk+']');walk(v[kk],{h:v,k:kk,t:'pb2'});seg.pop();}}
+   else walk(v,d);seg.pop();}};
+ walk(STORE,null);}
+function astDerived(fn){const c=(typeof tpvCfg==='function'&&STORE.tryPv)?STORE.tryPv:null;astImgWalk((im,id,d)=>{if(d)fn(im,d.t==='pv'?'pv':'other');});
+ if(c)[c.dspIds,c.p2Ids].forEach(L=>(Array.isArray(L)?L:[]).forEach(id=>fn({id},'other')));}
+function astMissScan(alive){const fix=[],orig=[];astImgWalk((im,id,d,path)=>{if(alive.has(id))return;const x={id,url:String(im.url||''),path:path()};if(d)fix.push({...x,h:d.h,k:d.k,t:d.t});else orig.push(x);});return{fix,orig};}
+async function astMissCheck(){if(typeof ASSETS==='undefined'||!ASSETS||typeof ASSETS.list!=='function')return null;const ref=STORE;await astLoad(true);if(AST.err||!AST.list)throw new Error(AST.err||'讀不到素材清單');
+ const r=astMissScan(new Set(AST.list.map(a=>a.id)));const url=new Map();[...r.fix,...r.orig].forEach(x=>{if(!url.has(x.id))url.set(x.id,(x.url||'/_blob/'+x.id).replace(/#.*$/,''));});const gone=new Set();
+ const q=[...url.entries()];await Promise.all([0,1,2,3].map(async()=>{while(q.length){const [id,u]=q.shift();try{const res=await fetch(u,{cache:'no-store'});if(!res.ok)gone.add(id);}catch(e){}}}));
+ const seen=new Set();return{ref,at:Date.now(),fix:r.fix.filter(x=>gone.has(x.id)),orig:r.orig.filter(x=>gone.has(x.id)&&!seen.has(x.id)&&seen.add(x.id))};}
+async function astMissFix(){const g=astGuard();if(g)throw new Error(g);const r=await astMissCheck();if(!r||!r.fix.length)return 0;if(STORE!==r.ref)throw new Error('資料在檢查途中被換掉（雲端重新載入），這次沒有清');
+ let n=0;r.fix.forEach(x=>{const cur=x.h&&x.h[x.k];if(cur&&typeof cur==='object'&&JSON.stringify(cur).includes(x.id)){delete x.h[x.k];n++;}});
+ if(n){const ids=new Set(r.fix.map(x=>x.id));const c=STORE.tryPv;if(c)['ids','dspIds','p2Ids'].forEach(k=>{if(Array.isArray(c[k]))c[k]=c[k].filter(id=>!ids.has(id));});tpvSaveQuiet();try{tpvKick();}catch(e){}}return n;}
+function hcMissKick(force){const z=hcS();if(z.missBusy||typeof ASSETS==='undefined'||!ASSETS||typeof ASSETS.list!=='function')return;if(z.miss&&!force&&Date.now()-(z.missAt||0)<60000)return;
+ z.missBusy=true;astMissCheck().then(r=>{z.miss=r;}).catch(e=>{z.miss={err:String((e&&e.message)||e),fix:[],orig:[]};}).finally(()=>{z.missBusy=false;z.missAt=Date.now();hcUpd();if(z.missRedo){z.missRedo=false;hcMissKick(true);}});}
+function astMissInval(){const z=hcS();if(z.missBusy){z.missRedo=true;return;}z.missAt=0;hcMissKick(true);}
+function hcMissRow(z){const r={k:'miss',n:'素材庫缺圖',all:1,m:0,a:1};if(!z)return{...r,info:1,t:'檢查中…'};if(z.err)return{...r,info:1,t:'檢查不了：'+z.err};
+ const f=z.fix.length,o=z.orig.length;if(!f&&!o)return{...r,t:'資料用到的圖都在素材庫裡'};
+ return{...r,m:f,err:o,t:[f?`${f} 張衍生圖（預覽圖、展示圖、公開大圖）在素材庫找不到：按「一鍵補齊」會從原圖重新產生`:'',o?`${o} 張原圖在素材庫找不到，要重新上傳：${z.orig.slice(0,5).map(x=>x.path).join('、')}${o>5?' 等':''}${typeof UI!=='undefined'&&UI.dcFile?`（主視覺已選了新圖：要按「套用」才會存進去，提示才會消失）`:''}`:''].filter(Boolean).join('；')};}
 function v76IndLabel(){if(newImgList().length)return'AI 看圖建立新個體';if(!V76().model)return'AI 設計新個體';const old=modelOf(UI.newVar||defVar());return old?`AI 設計模式個體（取代 ${old.id}）`:'AI 設計模式個體';}
 function v76ModelChk(){if(newImgList().length)return'';const vv=UI.newVar||defVar();return`<label class="tiny st-chk v76-model" title="AI 設計的這隻登記為所選亞種（${H(vv)}）的模式個體：代表這個亞種典型外觀的參考個體，狀態為持有中。已有模式個體時會取代登記（舊的個體保留）"><input type="checkbox" data-v76="model"${V76().model?' checked':''}>設為模式個體</label>`;}
 function v76Common(vv){return S.loci.filter(l=>!l.poly).map(l=>{const L=l.alleles.map(a=>({s:a.s,f:freqFor(l,a,vv)})).filter(x=>x.f>=0.08).sort((a,b)=>b.f-a.f).slice(0,3);return L.length?`${l.sym}：${L.map(x=>x.s+'('+Math.round(x.f*100)+'%)').join(' ')}`:'';}).filter(Boolean).join('；');}
@@ -6790,7 +6960,7 @@ function v394VarRename(old,raw){const vo=(S.variants||[]).find(v=>v.code===old);
  S.loci.forEach(l=>l.alleles.forEach(a=>{['vf','vrt','vfd','vfx','vh'].forEach(f=>v394Key(a[f],old,nv)); if(typeof V378!=='undefined'&&V378.out.has(a))V378.out.set(a,JSON.stringify(a.vf||{}));}));
  [S.inds,UI.ext,UI.roll].forEach(L=>(L||[]).forEach(i=>{if(!i)return;if(i.variant===old)i.variant=nv;if(i.origin===old)i.origin=nv;}));
  (S.breeds||[]).forEach(b=>{if(b.sub===old)b.sub=nv;if(b.promoted===old)b.promoted=nv;});
- v394Key(S.models,old,nv);
+ v394Key(S.models,old,nv);accSubRename(spKey(S),old,nv); 
  const L=S.looks;if(L){v394Key(L.def,old,nv);(L.poses||[]).forEach(p=>{if(Array.isArray(p.vars)&&p.vars.includes(old))p.vars=p.vars.map(c=>v394Swap(c,old,nv));});}
  if(UI.newVar===old)UI.newVar=nv;if(UI.modelVar===old)UI.modelVar=nv;if(UI.modelPlan&&UI.modelPlan.v===old)UI.modelPlan.v=nv;if(UI.nv&&UI.nv.target===old)UI.nv.target=nv;
  if(UI.txs&&UI.txs.bsub===old)UI.txs.bsub=nv;if(UI.rtax==='v:'+old)UI.rtax='v:'+nv;if(UI.txOpen==='v'+old)UI.txOpen='v'+nv;
@@ -8807,7 +8977,13 @@ function pstRoomSnap(F,o){F={...F,prevBg:''};const L=F.frames;const W=F.w||L[0].
   if(x1>x0&&y1>y0){const pad=Math.max(1,Math.round(Math.max(W,H)*.02));bx=Math.max(0,x0-pad);by=Math.max(0,y0-pad);bw=Math.min(W,x1+pad)-bx;bh=Math.min(H,y1+pad)-by;}}
  const frames=L.map(c=>{const s=pstCv(bw,bh);const x=s.getContext('2d');x.imageSmoothingEnabled=false;if(F.prevBg){x.fillStyle=F.prevBg;x.fillRect(0,0,bw,bh);}x.drawImage(c,-bx,-by);s.__px=!!o.px;return s;});
  const ib=F.boxes&&F.boxes.ind;const cl=v=>Math.max(0,Math.min(1,v));const hd=ib?{x:cl(((ib[0]+ib[2])/2-bx)/bw),y:cl((ib[1]+(ib[3]-ib[1])*.3-by)/bh),left:true}:{x:.5,y:.4,left:true};frames.forEach(f=>{f.__head=hd;});
-  return{...o,frames,k:0,dur:Math.max(20,+F.dur||100),w:bw,h:bh,bx,by,v3:F.v3&&F.v3.K0?{...F.v3,Ks:null,cams:null}:null};}
+ 
+
+ let foot=null;try{const PL=F.plan&&F.plan.plan;if(PL&&F.ox!=null&&typeof amC3Cat==='function'){const legs=PL.filter(q=>q.t&&q.t.bb&&q.t.bb[2]>=0&&!q.root&&!q.t.p.acc&&amC3Cat(q.t.p).i===3);
+  if(legs.length){const cols=legs.map(q=>[Math.max(0,Math.round(F.ox+q.t.bb[0]-bx)),Math.min(bw-1,Math.round(F.ox+q.t.bb[2]-bx))]).filter(([a,b])=>b>=a);let g=-1;
+   for(const s of frames){const d=s.getContext('2d',{willReadFrequently:true}).getImageData(0,0,bw,bh).data;let y=bh-1;for(;y>g;y--){let hit=false;for(const [a,b] of cols){for(let x=a;x<=b;x++)if(d[(y*bw+x)*4+3]>40){hit=true;break;}if(hit)break;}if(hit)break;}if(y>g)g=y;}
+   if(g>=0)foot=g+1;}}}catch(e){foot=null;}const footCy=foot;
+  return{...o,frames,k:0,dur:Math.max(20,+F.dur||100),w:bw,h:bh,bx,by,foot,footCy,v3:F.v3&&F.v3.K0?{...F.v3,Ks:null,cams:null}:null};}
 async function pstRoomOpen(snap){ if(!snap||!snap.frames.length)return;let m=document.getElementById('tryon');const tryon=!!(m&&!m.hidden&&m.firstElementChild);
  if(!PST.back)PST.back={tryon,on:PST.on};if(!rmOwner()&&typeof loadPubAcc==='function'){try{await loadPubAcc();}catch(e){}}
  pstAnimStop();PST.room=snap;PST.src='room';PST.on=true;PST.sel='';PST.lastKB=0;
@@ -8842,6 +9018,8 @@ async function frOutOpen(){const F=FR.fr;if(!F||FR.busy){toast('房間還在產�
  await pstRoomOpen(pstRoomNew(F,{src:'fr',code:FR.code,mode:FR.mode,view:'',yaw:null,hasHab:!!FR.code,hasInd,px:FR.mode==='px',info,perm:{full:true,shop:true,who:'OFFICIAL',code:'',id:'',why:''},accs,hab:FR.code,habName,from:'棲息地入住'}));}
 function pstRoomNew(F,o){return{...o,off:[],part:'room',L:{room:pstRoomSnap(F,{px:o.px})},P:{},gen:0,k:0,
   get main(){return this.L[pstRoomUse(this)[0]]||this.L.room||this.L0||null;},get frames(){return(this.main||{}).frames||[];},get w(){return(this.main||{}).w||0;},get h(){return(this.main||{}).h||0;},get dur(){return pstRoomT(this).dt;}};}
+function pstRoomT(R){const ls=pstRoomUse(R).map(k=>R.L[k]).filter(L=>L&&L.frames&&L.frames.length);const m=R.main||{};if(!ls.length)return{dt:+m.dur||100,T:(+m.dur||100)*((m.frames||[]).length||1),n:(m.frames||[]).length||1};
+ const T=Math.max(...ls.map(L=>L.frames.length*(+L.dur||100)));const dt=Math.max(Math.min(...ls.filter(L=>L.frames.length>1).map(L=>+L.dur||100).concat([T])),T/96);return{dt,T,n:Math.max(1,Math.round(T/dt))};}
 function pstRoomUse(R){R=R||PST.room;if(!R)return['room'];const T=PST_TH[PST.theme]||{};const want=T.layers?T.layers(pstOpt(),PST.lay):[R.part||'room'];
   const one=R.part&&R.part!=='room'&&!(R.hasHab&&R.hasInd)?R.part:'room';return want.map(k=>(k==='hab'&&!R.hasHab)||(k==='ind'&&!R.hasInd)||k==='room'?one:k).filter((k,i,a)=>a.indexOf(k)===i);}
 function pstArtLabel(){if(!pstRoomOn())return'生物與飾品';if(pstHero())return'處理好的圖';const T=PST_TH[PST.theme]||{};const k=pstRoomUse()[0];
@@ -8880,11 +9058,13 @@ function pstRoomSet(o){const R=PST.room;if(!R)return;let re=false;
  if(Array.isArray(o.off)){R.off=PST_TANK.map(t=>t[0]).filter(k=>o.off.includes(k));re=true;}
  if(o.part&&['room','hab','ind'].includes(o.part))R.part=o.part;
  if(re){R.L={};R.P={};R.gen++;R.k=0;}PST.sel='';pstShow();}
-async function pstLayerDownload(k){const R=PST.room;if(!R||!['ind','hab'].includes(k))return null;const perm=pstPerm();if(!perm.full){toast(perm.why||'只能預覽');return null;}
+async function pstLayerDownload(k,fmt){const R=pstRoomOn()?PST.room:null;const png=fmt==='png';if(!['ind','hab','room'].includes(k)||!R&&k!=='ind')return null;const perm=pstPerm();if(!perm.full){toast(perm.why||'只能預覽');return null;}
+ if(!R){try{toast('輸出中…',3000);if(!await pkNeed('odl'))throw new Error('讀不到下載功能');const r=await odlMake('ind',(pstInfo()||{}).id||'',false,png?'png':'gif');await dlSave(`${lookFileName((pstInfo()||{}).id||'tpl')}_solo_生物.${png?'png':'gif'}`,r.blob);return r.blob;}catch(e){toast('輸出失敗：'+((e&&e.message)||e),6000);return null;}}
+ const at=R.k||0; 
  try{toast('輸出中…',3000);await pstRoomEnsure([k]);const L=R.L[k];if(!L)throw new Error('沒有可以輸出的畫面');const i=pstInfo();const sc=R.px?3:1;
   const lines=perm.code?['Algarance Bio-Enhancement & Breeding Center · 養殖艙',`${i.nick&&i.nick!==R.habName?i.nick+' ':''}${perm.id} · ${R.habName} · ${todayISO()}`.trim(),`驗證 ${perm.id} · ${perm.code}`]:null;
-  const frames=L.frames.map(c=>{const s=pstCv(c.width*sc,c.height*sc);const x=s.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,s.width,s.height);return lines?ofStamp(s,lines,true):s;});
-  const blob=await amGif({frames,dur:L.dur},1,amHasAlpha(frames[0]));await dlSave(`${lookFileName(i.id||'tpl')}_${R.hab||'solo'}_${k==='ind'?'生物':'棲息地'}.gif`,blob);return blob;}
+  const one=png?(()=>{const f0=PST.fk;PST.fk=at;try{return pstLayerCv(k);}finally{PST.fk=f0;}})():null;const frames=(one?[one]:L.frames).map(c=>{const s=pstCv(c.width*sc,c.height*sc);const x=s.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,s.width,s.height);return lines?ofStamp(s,lines,true):s;});
+  const blob=png?await cvBlob(frames[0],'image/png'):await amGif({frames,dur:L.dur},1,amHasAlpha(frames[0]));await dlSave(`${lookFileName(i.id||'tpl')}_${R.hab||'solo'}_${k==='ind'?'生物':k==='hab'?'棲息地':'生物與棲息地'}.${png?'png':'gif'}`,blob);if(!png&&frames.length<2)toast('這個畫面沒有動作，GIF 只有一格',4000);return blob;}
  catch(e){toast('輸出失敗：'+((e&&e.message)||e),6000);return null;}}
 function amC3TurnFn(rig,P,tw,ind){const rt=(P.plan.find(q=>q.root)||{}).t;const rb=rt&&rt.bb&&rt.bb[2]>=0?rt.bb:[0,0,rig.W,rig.H];const cx=(rb[0]+rb[2])/2,cy=(rb[1]+rb[3])/2;const cw=Math.max(8,rb[2]-rb[0],rb[3]-rb[1]);
  const isHead=q=>amPartIs(q.t.p,AM_C3_HEAD,['head','face']);const hq=P.plan.find(q=>!q.root&&isHead(q));
@@ -8893,7 +9073,7 @@ function amC3TurnFn(rig,P,tw,ind){const rt=(P.plan.find(q=>q.root)||{}).t;const 
   grp.forEach(t=>{const b=t.bb;if(!b||b[2]<0)return;hb=hb?[Math.min(hb[0],b[0]),Math.min(hb[1],b[1]),Math.max(hb[2],b[2]),Math.max(hb[3],b[3])]:b.slice();});}
   const hc=hb?(typeof amC3HcAt==='function'&&amC3HcAt(rmCfg(),ind,hq))||amC3HcAuto(P,hq):[cx,cy];const hs=hb?Math.max(8,hq.t.bb[2]-hq.t.bb[0],hq.t.bb[3]-hq.t.bb[1]):cw;const fall=Math.max(4,.4*hs);
   const fl=hs*(8-6.5*tw.fs);
- const tb=hb?tw.tb:1,tz=tw.tz||1;const ay=tw.y*Math.PI/180,ap=-tw.p*Math.PI/180; const ayb=(+tw.yb||0)*Math.PI/180;let gy=rb[3];if(ayb)for(const q of P.plan){const b=q.t&&q.t.bb;if(b&&b[2]>=0&&b[3]>gy)gy=b[3];}
+ const tb=hb?tw.tb:1,tz=tw.tz||1;const ay=tw.y*Math.PI/180,ap=-tw.p*Math.PI/180;
  const hwAt=(x,y)=>{if(!hb)return 1;const dx=Math.max(hb[0]-x,0,x-hb[2]),dy=Math.max(hb[1]-y,0,y-hb[3]);const u=Math.min(1,Math.hypot(dx,dy)/fall);return 1-u*u*(3-2*u);};
  
 
@@ -8910,10 +9090,7 @@ function amC3TurnFn(rig,P,tw,ind){const rt=(P.plan.find(q=>q.root)||{}).t;const 
    const E=q&&ears.size?ears.get(q.t):null;const el=E?Math.min(1,Math.hypot(x-E[0],y-E[1])/E[2])*(1-(wd||0)):0;const a=(ay+(ayl-ay)*el)*w,b=(ap+(apl-ap)*el)*w;const dx=x-px,dy=y-py;let P=R3(dx,dy,z,a,b);
    
   const T=tv!=null?tv:ts;if(T&&E&&E[3]&&rt){const a0=ay*w,b0=ap*w;const Ph=R3(dx,dy,z,a0,b0),Rr=R3(rt[0]-px,rt[1]-py,rt[2]*g,a0,b0);const k1=1-(wd||0);const Hh=R3(Ph[0]-Rr[0],Ph[1]-Rr[1],Ph[2]-Rr[2],(ayl-ay)*w*k1,(apl-ap)*w*k1);P=P.map((v,i)=>v+(Hh[i]+Rr[i]-v)*T);}
-  const s=(fl-z)/Math.max(1,fl-P[2]);const X=px+P[0]*s,Y=py+P[1]*s,D=P[2]/g;if(!ayb)return[X,Y,D];
-  
-
-  const cb=Math.cos(ayb),sb=Math.sin(ayb),rx=X-cx,D2=-rx*sb+D*cb,k=Math.max(1,fl-D)/Math.max(1,fl-D2);return[cx+(rx*cb+D*sb)*k,gy+(Y-gy)*k,D2];};
+  const s=(fl-z)/Math.max(1,fl-P[2]);return[px+P[0]*s,py+P[1]*s,P[2]/g];};
   
   f.ts=ts;f.face=face;f.stiff=q=>!!ts&&!!q&&ears.has(q.t)&&!!ears.get(q.t)[3];
  f.fixed=(q,dec)=>!!hq&&!sp.has(q.t)&&!(dec&&sp.has(dec))&&q.pv&&q.t.bb?Math.max(4,.3*Math.max(q.t.bb[2]-q.t.bb[0],q.t.bb[3]-q.t.bb[1])):0;return f;}
@@ -8958,6 +9135,7 @@ function amC3AutoSh(t,pv,W,bb){const st=Math.max(1,Math.round(Math.max(bb[2]-bb[
 function amC3GOf(k){const F=typeof RM!=='undefined'&&RM.fr;if(!F||!F.rig||!F.plan)return null;let res=null;try{res=amC3Prep(F.rig,F.plan,amC3Ind());}catch(err){return null;}for(const [t,g] of res.map)if(t.p&&t.p.k===k)return g;return null;}
 function amC3DirHtml(k,c,sc,noDir){const g=amC3GOf(k);const za=c.za!=null?c.za:g&&g.za!=null?g.za:0;const v=Math.round(za*10)/10;const set=(sc.za!=null&&sc.za!=='')||(sc.z3!=null&&sc.z3!=='');
  return`<div class="row rm-f">${noDir?'':amF('指向',`<span class="row" style="gap:4px;align-items:center">${amSlider(`data-c3="za|${H(k)}" data-amslfix="1"`,Math.max(-85,Math.min(85,v)),1,-85,85,amC3ZaLab(v))}<input type="number" class="c3-zan" data-c3="za|${H(k)}" value="${H(v)}" min="-85" max="85" step="any" style="width:5.5em" aria-label="指向角度（度）">°${set?`<button type="button" class="g mini" data-c3clr="${H(k)}" title="清除，回到自動">自動</button>`:''}</span>`)}${amF('彎曲',`<span class="row" style="gap:4px;align-items:center">${amSlider(`data-c3="zb|${H(k)}" data-amslfix="1"`,c.zb||0,1,-80,80,amC3ZbLab(c.zb||0))}${sc.zb!=null&&sc.zb!==''?amAuto(`parts.${k}.zb`):''}</span>`)}</div>`;}
+function amLayerYawAny(code){const L=code&&(rmCfg().hab[code]||{}).layers;return Array.isArray(L)&&L.some(l=>l&&!l.clip&&(+l.yw||+l.pt||+l.rl));}
 function amLayerYawQ(l,tb,W,H){const a=+l.yw||0;if(!a||!l.bb||l.bb[2]<0)return null;const bb=l.bb;const m=Math.max(4,.15*Math.max(bb[2]-bb[0],bb[3]-bb[1]));
  const x0=Math.max(0,bb[0]-m),y0=Math.max(l.y0||0,bb[1]-m),x1=Math.min(W,bb[2]+m),y1=Math.min(l.y1!=null?l.y1:H,bb[3]+m);const Z=l.Z;
  const tq=[amV3Un(tb,x0,y0,Z),amV3Un(tb,x1,y0,Z),amV3Un(tb,x1,y1,Z),amV3Un(tb,x0,y1,Z)];const pX=amV3Un(tb,(x0+x1)/2,y1,Z)[0];const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);
@@ -11217,7 +11395,7 @@ async function podShootRun(kind){kind=kind||POD.tab;if(!podCanShoot(kind)){toast
  const OK=okCur();const b=ptryBody();const h=podHab();const accs=podAccs();const official=!podShop()&&OK&&!OK.test&&kind!=='hab'&&podMine();
  const code=official?outfitCode(b.id,[...accs.map(y=>y.a.id),...(kind==='pod'&&h?['hab:'+h.code]:[])]):'';const who=OK&&OK.owner?String(OK.owner.name||OK.owner.id||'').trim():'';
  const perm=podShop()?{full:true,shop:true,who:'OFFICIAL',code:'',id:'',why:''}:OK&&OK.test?{full:true,test:true,who:'TEST',code:'',id:'',why:''}:{full:true,who:who||'OWNER',code,id:official?b.id:'',why:''};
- const habName=kind==='ind'?'':(h&&h.name)||'';const info=Object.assign(pstInfoFor({id:b&&kind!=='hab'?b.id||'':'',nick:b&&kind!=='hab'?b.nick||'':habName},kind==='hab'?[]:accs.map(y=>y.a),null),{hab:kind==='ind'?'':(h&&h.code)||'',habName}, b&&kind!=='hab'?{...(b.id?{}:{sp:(typeof S!=='undefined'&&S&&S.meta&&S.meta.speciesName)||''}),parts:(b.items||[]).filter(q=>q&&q.k).map(q=>({k:q.k,x:q.x,y:q.y,w:q.w,h:q.h}))}:{}, (()=>{const ib=F.boxes&&F.boxes.ind,fw=+F.w||(F.frames&&F.frames[0]&&F.frames[0].width)||0;return ib&&fw&&kind!=='hab'?{podK:Math.max(0,Math.min(1,(ib[2]-ib[0])/fw))}:{};})());
+ const habName=kind==='ind'?'':(h&&h.name)||'';const info=Object.assign(pstInfoFor({id:b&&kind!=='hab'?b.id||'':'',nick:b&&kind!=='hab'?b.nick||'':habName},kind==='hab'?[]:accs.map(y=>y.a),null),{hab:kind==='ind'?'':(h&&h.code)||'',habName}, b&&kind!=='hab'?{...(b.id?{}:{sp:(PUB.sp&&PUB.sp.name)||(typeof S!=='undefined'&&S&&S.meta&&S.meta.speciesName)||'',nick:'TEMPLATE',...pstTplInfo(b)}),parts:(b.items||[]).filter(q=>q&&q.k).map(q=>({k:q.k,x:q.x,y:q.y,w:q.w,h:q.h}))}:{}, (()=>{const ib=F.boxes&&F.boxes.ind,fw=+F.w||(F.frames&&F.frames[0]&&F.frames[0].width)||0;return ib&&fw&&kind!=='hab'?{podK:Math.max(0,Math.min(1,(ib[2]-ib[0])/fw))}:{};})());
  const R=pstRoomNew(F,{src:'pod',kind,view:MR.view||'',yaw:kind==='ind'?null:podClamp(POD.cam.yaw,podLim().yaw),hasHab:kind!=='ind',hasInd:kind!=='hab'&&!!b,px:POD.live,info,perm,accs:kind==='hab'?[]:accs,hab:info.hab,habName,from:'養殖艙'});
   if(kind!=='pod'){const s0=R.L.room;R.L={[kind]:s0};R.L0=s0;R.part=kind;}
   if(kind!=='ind'){const off=podTankOff();if(off.length){const s0=R.main;R.off=off; if(F.offK!==off.join(',')){R.L={};R.L0=s0;R.gen++;}}}
@@ -11486,7 +11664,7 @@ function admTestBar(){if(typeof CLOUD==='undefined'||!CLOUD.preview||typeof STOR
 function admAllPayload(){const inds=[],accs={};
  STORE.species.forEach(sp=>withSpecies(sp,()=>{const p=pubCfg(sp);if(!p.on||p.tryon===0)return;const spk=spKey(sp);
   sp.inds.forEach(ind=>{const lk=pubLook(ind);const po=poseOf(ind);if(!lk&&!po)return;inds.push({sp:spk,id:ind.id,nick:ind.nick||'',sex:ind.sex,look:lk||null,pose:lk?'':po.id,pal:lk?null:palOf(ind),wear:indAcc(ind,spk).map(x=>({acc:x.acc,slot:x.slot}))});});}));
- STORE.acc.forEach(a=>{const arts=accArtsFull(a);if(!arts.length)return;accs[a.id]={id:a.id,name:a.name,kind:a.kind||'',...catPub(a,'acc'),slots:(a.slots||[]).map(k=>({k,n:wearName(k)})),species:a.species,wear:{},arts,...accColPub(a),n:1};});
+ STORE.acc.forEach(a=>{const arts=accArtsFull(a);if(!arts.length)return;accs[a.id]={id:a.id,name:a.name,kind:a.kind||'',...catPub(a,'acc'),slots:(a.slots||[]).map(k=>({k,n:wearName(k)})),species:a.species,...accSubPub(a),wear:{},arts,...accColPub(a),n:1};});
  const w={id:'__admtest__',name:'管理員測試',hold:{}};(STORE.habs||[]).forEach(h=>{w.hold[habKey(h.code)]=1;});
  let rooms={};STORE.owners.push(w);try{if(typeof mrPayload==='function')rooms=mrPayload(w);}finally{const i=STORE.owners.indexOf(w);if(i>=0)STORE.owners.splice(i,1);}
  return{v:1,owner:{id:'__admtest__',name:'管理員測試（全部都有）'},inds,accs,rooms};}
@@ -11854,7 +12032,7 @@ sub 為所屬亞種${TERMS.code}（${variantsOf(S).map(v=>v.code+' '+(v.name||''
   dark(pal,c){let L=(pal||[]).slice();if(!L.length&&c){const R=PST.room;const Lr=R&&R.L&&Object.values(R.L).find(l=>l&&l.frames&&l.frames.includes(c));if(Lr)c=Lr.frames[0];const s=pstCv(8,8),g=s.getContext('2d',{willReadFrequently:true});const b=this.bb(c);g.drawImage(c,b.x,b.y,b.w,b.h,0,0,8,8);const d=g.getImageData(0,0,8,8).data;for(let i=0;i<d.length;i+=4)if(d[i+3]>200)L.push('#'+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,'0')).join(''));}
    if(!L.length)return'#0d2a5a';const h=L.sort((a,b)=>this.lum(a)-this.lum(b))[0];const n=parseInt(h.slice(1),16);const k=Math.min(1,.22/Math.max(.01,this.lum(h)));return'#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('');},
    
-  d(P){if(P.__d)return P.__d;const i=P.info||{},id=i.id||'';const hasS=typeof S!=='undefined'&&S;
+  d(P){if(P.__d)return P.__d;const i=P.info||{},id=i.id||''; const vis=typeof CLOUD!=='undefined'&&(CLOUD.mode==='visitor'||!!CLOUD.preview);const hasS=!vis&&typeof S!=='undefined'&&S;
    const own=id&&hasS?(S.inds||[]).find(x=>x.id===id)||null:null;const pub=!own&&id?(((typeof PUB!=='undefined'&&PUB.inds)||[]).find(x=>x.id===id)||(typeof okMineInd==='function'&&okMineInd(id))||null):null;const x=own||pub||{};
    let ssp='',sspZh='',tier=null;try{if(own&&typeof variantInfo==='function'){const vi=variantInfo(own);ssp=vi.label;if(!vi.hybrid&&typeof variantsOf==='function'){const v=variantsOf(S).find(q=>q.code===vi.code);const m=v&&String(v.desc||'').match(/^[^，。、,；]{2,10}亞種/);if(m)sspZh=m[0];}}}catch(e){}ssp=String(ssp||x.variant||i.variant||'');
    try{if(own&&typeof rarity==='function'){const r=rarity(own);tier={zh:r.tier.zh,en:r.tier.en,c:r.tier.c,top:r.top};}}catch(e){}if(!tier)tier=x.tier||i.tier||null;
@@ -11866,17 +12044,20 @@ sub 為所屬亞種${TERMS.code}（${variantsOf(S).map(v=>v.code+' '+(v.name||''
    const hc=i.hab||(x.hab&&(x.hab.code||(typeof x.hab==='string'?x.hab:'')))||'';let hab=null;
    if(hc){const L=hasS&&typeof habsOf==='function'?habsOf(S):[];const h=L.find(q=>q.code===hc)||((typeof PUB!=='undefined'&&PUB.sp&&PUB.sp.habitats)||[]).find(q=>q.code===hc)||null;const bl=(hasS&&S.biomes)||(typeof BIOMES_DEF!=='undefined'?BIOMES_DEF:[]);const b=h&&h.type?bl.find(q=>q.id===h.type||q.n===h.type):null;
     hab={code:hc,name:(h&&h.name)||i.habName||'',en:(h&&h.en)||'',type:b?String(b.en||''):'',typeZh:b?b.n:String((h&&h.type)||'')};}
-   const po=own?own.pal:x.pal;const isH=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);const pal=id&&po&&typeof po==='object'?(typeof palSlots==='function'?palSlots().map(s=>po[s.k]):Object.values(po)).filter(isH):[];
+   const po=own?own.pal:x.pal;const isH=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v); const vp=vis&&((typeof PUB!=='undefined'&&PUB.sp&&PUB.sp.paper)||{}).pal;const pk=vis?(vp&&vp.length?vp.map(s=>s.k):po?Object.keys(po):[]):typeof palSlots==='function'?palSlots().map(s=>s.k):po?Object.keys(po):[];const pals=o=>o&&typeof o==='object'?pk.map(k=>o[k]).filter(isH):[];const pal=id?pals(po):[];
    const lk=x.look||null; const p0=lk?((lk.flat&&lk.flat.parts)||lk.parts||[]):[];const parts=(p0.length?p0:Array.isArray(i.parts)?i.parts:[]).filter(q=>q&&isFinite(q.x)&&isFinite(q.w)).map(q=>({k:String(q.k||q.id||''),x:+q.x,y:+q.y,w:+q.w,h:+q.h}));
    const owner=own&&own.owner?(typeof ownerName==='function'?ownerName(own.owner):own.owner):(P.perm&&id&&P.perm.id===id?P.perm.who:'');
+    
+   const tp=!id&&i.tpl;if(tp){const w=[];loci.slice().sort((a,b)=>(+a.dord||0)-(+b.dord||0)).forEach(l=>{const al=(l.alleles||[])[1],wt=(l.alleles||[])[0];if(w.length>7||!al||!wt||l.poly||sec.has(l.sym))return;w.push({sym:l.sym,gt:wt.s+'/'+al.s,n:al.n||l.name||'',loc:l.name||'',hemi:false,hom:false,parts:(l.parts||[]).join(' '),slot:l.slot||''});});
+    return P.__d={id:tp.id,sp,key:tp.key,ssp:i.variant||'',sspZh:'',sex:'',gen:'0',born:tp.day,listed:tp.day,sold:'',owner:'',desc:tp.desc,tier:i.tier||null,pal:pals(tp.pal),genes:w,hab,parts};}
    return P.__d={id,sp,key,ssp:id?ssp:'',sspZh:id?sspZh:'',sex:id?x.sex||i.sex||'':'',gen:id?x.gen||'':'',born:id?x.born||'':'',listed:id?x.listedAt||'':'',sold:own?own.soldAt||'':'',owner:id?String(owner||''):'',desc:id?String(x.desc||''):'',tier:id?tier:null,pal,genes,hab,parts};},
    
   lay(P){if(P.__l)return P.__l;let ind=null,hab=null;if(pstRoomOn()){const u=pstRoomUse();ind=u.includes('ind')?pstLayerCv('ind'):null;hab=u.includes('hab')?pstLayerCv('hab'):null;if(!ind&&!hab&&u[0])hab=pstLayerCv(u[0]);}else ind=P.art;return P.__l={ind,hab};},
   habSrc(P,c){return c&&P.pop&&P.pop.m==='dim'&&P.pop.kind(c)==='hab'?P.pop.dim(c):c;},
    
-  bb(c){const R=PST.room;const L=R&&R.L&&R.L.ind;if(L&&L.frames.includes(c)){if(!L.__bb){const F=L.frames;const st=Math.max(1,Math.floor(F.length/6));let b=null;for(let k=0;k<F.length;k+=st){const q=alphaBox(F[k]);if(!q)continue;b=b?{x:Math.min(b.x,q.x),y:Math.min(b.y,q.y),r:Math.max(b.r,q.x+q.w),t:Math.max(b.t,q.y+q.h)}:{x:q.x,y:q.y,r:q.x+q.w,t:q.y+q.h};}L.__bb=b?{x:b.x,y:b.y,w:b.r-b.x,h:b.t-b.y}:{x:0,y:0,w:c.width,h:c.height};}return L.__bb;}
+  bb(c){const R=PST.room;const L=R&&R.L&&R.L.ind;if(L&&L.frames.includes(c)){if(!L.__bb){const F=L.frames; const st=1;let b=null;for(let k=0;k<F.length;k+=st){const q=alphaBox(F[k]);if(!q)continue;b=b?{x:Math.min(b.x,q.x),y:Math.min(b.y,q.y),r:Math.max(b.r,q.x+q.w),t:Math.max(b.t,q.y+q.h)}:{x:q.x,y:q.y,r:q.x+q.w,t:q.y+q.h};}L.__bb=b?{x:b.x,y:b.y,w:b.r-b.x,h:b.t-b.y}:{x:0,y:0,w:c.width,h:c.height};}return L.__bb;}
    const m=this.__bm||(this.__bm=new WeakMap());if(!m.has(c))m.set(c,alphaBox(c)||{x:0,y:0,w:c.width,h:c.height});return m.get(c);},
-  crop(c){const m=this.__cm||(this.__cm=new WeakMap());if(!m.has(c)){const b=this.bb(c);const o=pstCv(b.w,b.h); o.__probe=1;o.getContext('2d').drawImage(c,-b.x,-b.y);o.__px=c.__px;m.set(c,o);}return m.get(c);},
+  crop(c){const m=this.__cm||(this.__cm=new WeakMap());if(!m.has(c)){const b=this.bb(c);const o=pstCv(b.w,b.h); o.__probe=1;o.getContext('2d').drawImage(c,-b.x,-b.y);o.__px=c.__px; const ft=typeof pxFootOf==='function'?pxFootOf(c):null;if(ft){o.__foot=ft[0]-b.y;o.__footCy=ft[1]-b.y;}m.set(c,o);}return m.get(c);},
    
   art(x,w,h,P,c,o){if(!c)return;o=o||{};const b=this.bb(c);const k=Math.min(w/b.w,h/b.h)*(+((P.am||{}).s)||1);const X=(w-b.w*k)/2-b.x*k,Y=(o.ay==='bottom'?h-b.h*k:(h-b.h*k)/2)-b.y*k;x.save();x.translate(X,Y);if(o.rec)o.rec(x.getTransform(),k);
    pstArtDraw(x,c.width*k,c.height*k,{...P,art:c,am:{...(P.am||{}),s:1}},{});x.restore();},
@@ -11943,7 +12124,7 @@ sub 為所屬亞種${TERMS.code}（${variantsOf(S).map(v=>v.code+' '+(v.name||''
    const by=gy+rows*cs+2;g.fillStyle=C.acc;g.fillRect(cr.x,by+2,7,7);g.fillStyle=C.line;g.fillRect(cr.x+2,by+4,3,3);pxBox(g,cr.x+10,by,cr.w-10,11,C.line,C.head);
    pxText(g,`${accs.length} / ${cols*rows}`,cr.x+cr.w-3,by+2,{s:8,f:PXF.lab,c:C.text,a:'right'});}));
    
-  el('data',F.data,(x,w,h)=>pxEl(x,w,h,u,(g,gw,gh)=>{const cr=pxWin(g,gw,gh,C,'STATUS');const rows=[['CODE',i.id||'—'],['SPECIES',i.sp||'—'],['HABITAT',i.habName||'—'],['SEX',i.sex==='M'?'♂ MALE':i.sex==='F'?'♀ FEMALE':'—'],['VARIANT',i.variant||'—']];
+  el('data',F.data,(x,w,h)=>pxEl(x,w,h,u,(g,gw,gh)=>{const cr=pxWin(g,gw,gh,C,'STATUS');const rows=[['CODE',i.id||(i.tpl||{}).id||'—'],['SPECIES',i.sp||'—'],['HABITAT',i.habName||'—'],['SEX',i.sex==='M'?'♂ MALE':i.sex==='F'?'♀ FEMALE':'—'],['VARIANT',i.variant||'—']];
    const rh=26;const n=Math.max(1,Math.min(rows.length,Math.floor(cr.h/rh)));rows.slice(0,n).forEach(([k,v],r)=>{const Y=cr.y+r*rh;pxBox(g,cr.x,Y+2,19,19,C.line,C.cell);pxSpr(g,'star',cr.x+7,Y+9,C.acc,'#ffffff');
     pxText(g,k,cr.x+23,Y,{s:8,f:PXF.lab,c:C.text});const bh=15;pxBox(g,cr.x+23,Y+9,cr.w-23,bh,C.line,C.head);const cjk=/[\u2e80-\u9fff]/.test(v);const f=pxFit(v,cr.w-40,cjk?{s:12,f:PXF.txt,min:9}:{s:8,f:PXF.lab,min:6});
     pxText(g,f.t,cr.x+26,Y+9+Math.max(1,Math.round((bh-f.s*1.2)/2)),{...f,c:C.text});g.fillStyle=C.acc;g.fillRect(cr.x+cr.w-11,Y+12,9,9);g.fillStyle='#ffffff';g.fillRect(cr.x+cr.w-9,Y+16,5,1);g.fillRect(cr.x+cr.w-7,Y+14,1,5);});}));
@@ -12015,15 +12196,16 @@ sub 為所屬亞種${TERMS.code}（${variantsOf(S).map(v=>v.code+' '+(v.name||''
  optHtml(O){ if(PST.lay==='c')return'';return`<label class="f pst-col">底色<input type="color" data-pst="opt|bgc" value="${H(isHex(O.bgc)?O.bgc:'#f3c07e')}"></label>`;},
  plan(W,H,lay,P){if(lay==='c')return PST_TH.chibi.planC(W,H,P);const u=pxU(W,H);const i=P.info,T=P.txt;const E=[];const q=v=>Math.round(v/u)*u;const el=(id,f,draw)=>E.push({id,x:q(f[0]*W),y:q(f[1]*H),w:q(f[2]*W),h:q(f[3]*H),r:0,draw});
   const bg=isHex(P.opt.bgc)?P.opt.bgc:'#f3c07e';const ink=pxMix(bg,'#000000',.8),sub=pxMix(bg,'#000000',.55),shd=pxMix(bg,'#000000',.22);const scene=lay==='b';const accs=(P.accs||[]).slice(0,5);const rm=pstRoomOn();
-  const ty=accs.length?.83:.76;
-  el('art',scene?[.08,.07,.84,.62]:[.18,.10,.64,.56],(x,w,h)=>{const sh=scene?0:Math.max(3,Math.round(h/u*.05)); 
-   const f=rm?pstLayerCv(pstRoomUse()[0]):P.art;pxArt(x,f,0,0,w,h-sh*u*.5,u,{k:(P.am||{}).s,ay:scene?.5:1,line:ink,pop:P.pop,under:sh?pxShadowUnder(pxMix(bg,'#000000',.45),u,sh*u):null});});
-  if(accs.length)el('list',[.12,.69,.76,.11],(x,w,h)=>pxEl(x,w,h,u,(g,gw,gh)=>{const n=accs.length;const cs=Math.min(gh,Math.floor(gw/n*.8));const gap=(gw-cs*n)/(n+1);
-   accs.forEach((a,k)=>{const ic=a.cv&&pxAccPix(a.cv,cs,cs,ink);if(ic)g.drawImage(ic,Math.round(gap+k*(cs+gap)),Math.round((gh-cs)/2));});}));
-  el('title',[.05,ty,.90,.07],(x,w,h)=>pxEl(x,w,h,u,(g,gw,gh)=>{const t=String(T.title||'').toUpperCase();const lat=!/[⺀-鿿]/.test(t);const f=pxFit(t,gw-4,{s:lat?16:24,f:lat?PXF.lab:PXF.txt,ls:lat?3:2,min:8});pxText(g,f.t,gw/2,Math.round((gh-f.s*1.15)/2),{...f,c:ink,a:'center'});}));
    
   const tg=String(T.tag||'').toUpperCase(),tL=PST_TH.card.kit.l2(tg),tS=s=>({s,f:PXF.lab,ls:1}),tW=Math.round(q(.70*W)/u)-12;
   const t2=pxW(tg,tS(7))>tW&&tL.length===2?[8,7,6].find(s=>tL.every(l=>pxW(l,tS(s))<=tW)):0;const tH=t2?Math.max(.04,(Math.ceil(t2*1.1)+t2+3)*u/H):.04;
+   
+  let ty=accs.length?.83:.76,ld=0;if(!pstHero()){const wb=pstWm(pstCv(8,8).getContext('2d'),W,H,pstPerm(),'box');const d=(q((ty+.075)*H)+q(tH*H)+u*2-wb.y)/H;if(d>0&&wb.x<W*.85){ty-=d;if(accs.length)ld=Math.max(0,d-.02);}}
+  el('art',scene?[.08,.07,.84,.62-ld]:[.18,.10,.64,.56],(x,w,h)=>{const sh=scene?0:Math.max(3,Math.round(h/u*.05)); 
+   const f=rm?pstLayerCv(pstRoomUse()[0]):P.art;pxArt(x,f,0,0,w,h-sh*u*.5,u,{k:(P.am||{}).s,ay:scene?.5:1,line:ink,pop:P.pop,under:sh?pxShadowUnder(pxMix(bg,'#000000',.45),u,sh*u):null});});
+  if(accs.length)el('list',[.12,.69-ld,.76,.11],(x,w,h)=>pxEl(x,w,h,u,(g,gw,gh)=>{const n=accs.length;const cs=Math.min(gh,Math.floor(gw/n*.8));const gap=(gw-cs*n)/(n+1);
+   accs.forEach((a,k)=>{const ic=a.cv&&pxAccPix(a.cv,cs,cs,ink);if(ic)g.drawImage(ic,Math.round(gap+k*(cs+gap)),Math.round((gh-cs)/2));});}));
+  el('title',[.05,ty,.90,.07],(x,w,h)=>pxEl(x,w,h,u,(g,gw,gh)=>{const t=String(T.title||'').toUpperCase();const lat=!/[⺀-鿿]/.test(t);const f=pxFit(t,gw-4,{s:lat?16:24,f:lat?PXF.lab:PXF.txt,ls:lat?3:2,min:8});pxText(g,f.t,gw/2,Math.round((gh-f.s*1.15)/2),{...f,c:ink,a:'center'});}));
    el('tag',[.15,ty+.075,.70,tH],(x,w,h)=>pxEl(x,w,h,u,(g,gw,gh)=>{const t=tg;
    if(t2&&gh>=Math.ceil(t2*1.1)+t2+1){const f2=tS(t2);const y=Math.round((gh-Math.ceil(t2*1.1)-t2-1)/2); tL.forEach((l,k)=>{const lw=pxW(l,f2)+(k?0:9);const X=Math.round((gw-lw)/2);if(!k)pxSpr(g,'heart',X,y+Math.max(0,Math.round((t2*1.1-6)/2)),sub,sub);pxText(g,l,X+(k?0:9),y+k*(t2+1),{...f2,c:sub});});return;}
    const f=pxFit(t,gw-12,{s:8,f:PXF.lab,ls:1});const tw=pxW(f.t,f);const X=Math.round((gw-tw-9)/2);pxSpr(g,'heart',X,Math.round((gh-6)/2),sub,sub);pxText(g,f.t,X+9,Math.round((gh-f.s*1.1)/2),{...f,c:sub});}));
@@ -12060,7 +12242,7 @@ sub 為所屬亞種${TERMS.code}（${variantsOf(S).map(v=>v.code+' '+(v.name||''
  layers(){return PST_TH.card.kit.ly();},
  fillRect(W,H,P){return P.B.fill;},
  plan(W,H,lay,P){const K=PST_TH.card.kit;const U=Math.min(W,H)/1000,p=v=>v*U/1.08,land=W>H*1.15,Bt=v=>H-p(1350-v),Rt=(v,w)=>W-p(v)-w;
-  const D=K.d(P),Ly=K.lay(P);P.art=Ly.ind?K.crop(Ly.ind):null;const hasInd=!!Ly.ind,hasHab=!!Ly.hab,cr=hasInd&&!!D.id;
+   const D=(d=>typeof CLOUD!=='undefined'&&(CLOUD.mode==='visitor'||CLOUD.preview)&&d.id?{...d,key:d.id,genes:[]}:d)(K.d(P)),Ly=K.lay(P);P.art=Ly.ind?K.crop(Ly.ind):null;const hasInd=!!Ly.ind,hasHab=!!Ly.hab,cr=hasInd&&!!D.id;
   const E=[];const el=(id,X,Y,w,h,draw,o)=>{const e={id,x:X,y:Y,w,h,r:0,draw,...(o||{})};E.push(e);return e;};const WH='#ffffff';P.B={fill:[0,0,W,H]};
    
   if(hasHab)el('hab',0,0,W,H,(x,ww,hh)=>{const c=K.lay(P).hab;if(!c)return;K.cover(x,K.gray(c,1.35,.42),0,0,ww,hh);},{lyr:'hab'});
@@ -12133,7 +12315,7 @@ sub 為所屬亞種${TERMS.code}（${variantsOf(S).map(v=>v.code+' '+(v.name||''
   const E=[];const el=(id,X,Y,w,h,draw,o)=>{const e={id,x:X,y:Y,w,h,r:0,draw,...(o||{})};E.push(e);return e;};const BL='#2233e6',WH='#ffffff';
   P.B={fill:[0,0,W,H],bg:'#d7d8de'};
    
-  if(lay==='b'&&hasHab&&hasInd)el('hab',0,0,W,H,(x,ww,hh)=>K.cover(x,K.habSrc(P,K.lay(P).hab),0,0,ww,hh),{lyr:'hab'});
+  if(lay==='b'&&hasHab&&hasInd)el('hab',0,0,W,H,(x,ww,hh)=>{ P._habM=x.getTransform();P._habWH=[ww,hh];K.cover(x,K.habSrc(P,K.lay(P).hab),0,0,ww,hh);},{lyr:'hab'});
   const colW=p(330),RX=land?W*.75:p(648);
    
   el('blue',0,0,W,H,(x,ww,hh)=>{x.fillStyle=BL;x.fillRect(0,0,colW,hh);if(land)x.fillRect(RX,0,ww-RX,hh);else{x.fillRect(RX,0,ww-RX,p(270));x.fillRect(p(776),Bt(1040),ww-p(776),hh-Bt(1040));}});
@@ -12144,7 +12326,7 @@ sub 為所屬亞種${TERMS.code}（${variantsOf(S).map(v=>v.code+' '+(v.name||''
   let A=null;const ax0=land?colW+p(30):H<p(1200)?colW+p(10):p(60), ax1=land?RX-p(30):p(1060),ay0=land?p(60):p(420)+(H-p(1350))*.5,ay1=land?H-p(60):Bt(1170);
   if(hasInd){const b=K.bb(Ly.ind);const sc=lay==='b'?1.2:1;let aw=(ax1-ax0)*sc,ah=aw*b.h/b.w;const mh=(ay1-ay0)*sc;if(ah>mh){ah=mh;aw=ah*b.w/b.h;}const ax=(ax0+ax1)/2-aw/2,ay=(ay0+ay1)/2-ah/2;
    A=el('art',ax,ay,aw,ah,(x,ww,hh)=>K.art(x,ww,hh,P,K.lay(P).ind,{rec:(m,k)=>{P._artM=m;P._artK=k;}}),{lyr:'ind'});P.B.fill=[ax,ay,aw,ah];}
-  else if(hasHab){A=el('hab',ax0,ay0,ax1-ax0,ay1-ay0,(x,ww,hh)=>K.cover(x,K.habSrc(P,K.lay(P).hab),0,0,ww,hh),{lyr:'hab'});P.B.fill=[A.x,A.y,A.w,A.h];}
+  else if(hasHab){A=el('hab',ax0,ay0,ax1-ax0,ay1-ay0,(x,ww,hh)=>{P._habM=x.getTransform();P._habWH=[ww,hh];K.cover(x,K.habSrc(P,K.lay(P).hab),0,0,ww,hh);},{lyr:'hab'});P.B.fill=[A.x,A.y,A.w,A.h];}
    
   if(hasInd)el('stripe',0,p(64),colW,p(120),(x,ww,hh)=>{const c=K.lay(P).ind;if(!c)return;const b=K.bb(c); const s=K.px(c,Math.max(1,Math.min(512,Math.round(b.w))),1,[b.x,b.y+b.h*.46,b.w,1]);x.save();x.imageSmoothingEnabled=true;x.drawImage(s,0,0,ww,hh);x.restore();});
   if(cr)el('bar',p(40),p(194),p(290),p(14),(x,ww,hh)=>K.bar(x,D.id,0,0,hh,p(2),WH,ww));
@@ -12188,11 +12370,11 @@ sub 為所屬亞種${TERMS.code}（${variantsOf(S).map(v=>v.code+' '+(v.name||''
   
  cdo(x,w,h,lab,P,B,CH,cs,W,H){const K=PST_TH.card.kit,T=PST_TH.codes;const src=B.src==='hab'?K.lay(P).hab:K.lay(P).ind;const t0=x.getTransform();
    
-  let M=null;try{const Mb=t0.translate(0,lab);const inv=Mb.inverse();if(B.src==='hab'){if(P._rootM)M=inv.multiply(P._rootM);}else if(P._artM)M=inv.multiply(P._artM).scale(P._artK,P._artK);}catch(e){}
-  const key=src&&M?[w,h,cs,CH,B.bg,B.src,M.a,M.b,M.c,M.d,M.e,M.f].map(v=>typeof v==='number'?Math.round(v*100)/100:v).join('|'):'';
-  const memo=T.__m||(T.__m=new WeakMap());let o=src?memo.get(src):null;if(src&&!o){o=new Map();memo.set(src,o);}let r=o&&o.get(B.id);
+  let M=null;try{const Mb=t0.translate(0,lab);const inv=Mb.inverse();if(B.src==='hab'){if(P._habM)M=inv.multiply(P._habM);else if(P._rootM)M=inv.multiply(P._rootM);}else if(P._artM)M=inv.multiply(P._artM).scale(P._artK,P._artK);}catch(e){}
+  const hw=B.src==='hab'&&P._habM&&P._habWH?P._habWH:[W,H];const key=src&&M?[w,h,cs,CH,B.bg,B.src,hw[0],hw[1],M.a,M.b,M.c,M.d,M.e,M.f].map(v=>typeof v==='number'?Math.round(v*100)/100:v).join('|'):'';
+  const memo=T.__m||(T.__m=new WeakMap());let o=src?memo.get(src):null;if(src&&!o){o=new Map();memo.set(src,o);}let r=o&&o.get(B.id); if(src&&!M)r=null;
   if(src&&M&&(!r||r.key!==key)){const t1=performance.now();const cw=Math.max(1,Math.ceil(w)),ch=Math.max(1,Math.ceil(h));
-    const s=pstCv(cw,ch);s.__probe=1;const g=s.getContext('2d',{willReadFrequently:true});g.setTransform(M);if(B.src==='hab'){K.cover(g,src,0,0,W,H);}else g.drawImage(src,0,0);g.setTransform(1,0,0,1,0,0);
+    const s=pstCv(cw,ch);s.__probe=1;const g=s.getContext('2d',{willReadFrequently:true});g.setTransform(M);if(B.src==='hab'){K.cover(g,src,0,0,hw[0],hw[1]);}else g.drawImage(src,0,0);g.setTransform(1,0,0,1,0,0);
    const d=g.getImageData(0,0,cw,ch).data;const out=pstCv(cw,ch),q=out.getContext('2d');q.fillStyle=B.bg;q.fillRect(0,0,cw,ch);q.font=`700 ${cs*13/11}px "Space Mono",monospace`;q.textBaseline='top';
    let op=0,tot=0;for(let i=3;i<d.length;i+=4*7){tot++;if(d[i]>127)op++;}
    const st=Math.max(1,Math.round(cs/4));for(let yy=0;yy<ch;yy+=cs)for(let xx=0;xx<cw;xx+=cs){let R=0,G=0,Bb=0,A=0,k=0;for(let dy=0;dy<cs;dy+=st)for(let dx=0;dx<cs;dx+=st){const X=Math.floor(xx+dx),Y=Math.floor(yy+dy);if(X>=cw||Y>=ch)continue;const i=(Y*cw+X)*4;R+=d[i];G+=d[i+1];Bb+=d[i+2];A+=d[i+3];k++;}
@@ -12460,7 +12642,7 @@ add('genes','<b>基因連動總覽</b>：等級、標籤、棲息地、亞種頻
  add('reg','<b>價格顯示</b>：只有「販售中」「保留／已預訂」「已售出」的個體會顯示價格（已售出只顯示記錄的成交價）；持有中與回歸育種的個體在卡片、公開頁、DC 卡片與認養公告都不顯示價格。');
  add('acc','<b>拍照（輸出工作室）</b>：養殖艙右欄最下面的「拍照」。上方是步驟列（1 個體 → 2 棲息地 → 3 養殖艙 → 4 拍照，點前三步回到那一步），右上的 ⓘ 有操作說明與版權資訊。右欄分四頁、一次看一頁：①風格（CODES 編碼、SIGNAL 觀測、Some words、角色卡、像素遊戲介面、像素角色名片；有幾種版面的風格在這裡選版面，另有'+TERMS.mainImg+'「完整顯示／填滿版面」與這個風格自己的選項）②版面（尺寸、解析度、我的排版）③文字（只列出這個風格會畫的文字欄位；貼紙）④完稿（效果、浮水印）。下載列固定在右欄最下面。圖中的個體是'+TERMS.owner+'自己的、身上每件飾品都已持有時，才能下載、自由排版與選浮水印樣式；其他人只能預覽（全屏浮水印）。浮水印一定包含'+TERMS.owner+' ID 與 Algarance Bio-Enhancement & Breeding Center，有驗證碼時附在邊緣的小字裡。');
  add('acc','<b>下載物資原圖</b>：拍照下載列的「下載物資原圖」按鈕。'+TERMS.owner+'（和'+TERMS.shop+'）可以下載自己的生物（目前這隻、照目前穿搭）、拍照裡這個棲息地、持有的飾品與道具的去背單件圖：選像素版或原圖版、PNG 或 GIF。像素版＝養殖艙 100% 的大小；原圖版最大 2200px、不比素材本身放大；道具用公開的展示圖。正式'+TERMS.owner+'每張蓋上戳記與驗證碼。');
- add('farm','<b>拍照的輸出</b>：右欄「版面」頁選尺寸（4:5、1:1、3:4、9:16、16:9）與解析度（GIF 可以選完整或一半大小，PNG 可以勾「高解析」）；GIF 或 PNG 在右欄最下面的下載列，下載鈕旁的 ⋯ 是「分開下載」（只下載生物（透明）或只有棲息地的 GIF）；物件一律去背。效果與浮水印在「完稿」頁，按「恢復這個風格的預設」還原效果。');add('farm','<b>拍照</b>：從哪個分頁按「拍照」，就先放那個分頁的物件（個體、棲息地或兩者）。預覽上方的「畫面裡有」可以再打開另一個物件、切換原圖／像素、動作與搖擺、缸體；旁邊的「更多」是搖擺的速度與幅度、突顯主角（背景壓暗去色、描邊、底板）與視角模板；視角歸零在預覽下方。沒有選取元素時在預覽上拖曳＝轉動視角。第一次進拍照會在預覽上提示一次操作，之後在右上的 ⓘ 看得到。'+TERMS.shop+'模式可以直接下載與自由排版。');add('farm','<b>輸出工作室</b>：養殖艙的「拍照」把預覽中的房間帶進排版，每種風格都能放房間（像素版放大不糊）；GIF 會動，PNG 是預覽停在的那一格。'+TERMS.owner+'在公開頁的養殖艙也用「拍照」，自己的個體、身上飾品都已持有時才能下載。');add('farm','<b>像素風格</b>：「像素遊戲介面」的版面 a、b 把棲息地放在遊戲視窗裡、生物站在外面（道具欄在下或在右），c 大視窗把棲息地和生物放進同一個視窗，道具欄放身上的飾品、狀態列放'+TERMS.code+'與資料；「像素角色名片」的版面是只有生物、場景插圖、名牌三種。每個元件都能拖曳。「畫面裡有」可以開關個體、棲息地與缸體；缸體逐項開關只有'+TERMS.shop+'模式與後台的輸出有，'+TERMS.owner+'拍照照後台「'+TERMS.owner+'的養殖艙」的設定。');add('farm','<b>我的組合</b>存在瀏覽器（可以下載／匯入 JSON）。'+TERMS.owner+'可以試用沒持有的飾品與棲息地，但畫面有浮水印、不能拍照；訪客從「以訪客身分進入」只能用模板生物。');})();
+ add('farm','<b>拍照的輸出</b>：右欄「版面」頁選尺寸（4:5、1:1、3:4、9:16、16:9）與解析度（GIF 可以選完整或一半大小，PNG 可以勾「高解析」）；GIF 或 PNG 在右欄最下面的下載列，旁邊的「去背下載」只下載畫面裡的個體、棲息地或個體＋棲息地，背景透明、不含排版，可以選 GIF 動態或 PNG 靜態。效果與浮水印在「完稿」頁，按「恢復這個風格的預設」還原效果。');add('farm','<b>拍照</b>：從哪個分頁按「拍照」，就先放那個分頁的物件（個體、棲息地或兩者）。預覽上方的「畫面裡有」可以再打開另一個物件、切換原圖／像素、動作與搖擺、缸體；旁邊的「更多」是搖擺的速度與幅度、突顯主角（背景壓暗去色、描邊、底板）與視角模板；視角歸零在預覽下方。沒有選取元素時在預覽上拖曳＝轉動視角。第一次進拍照會在預覽上提示一次操作，之後在右上的 ⓘ 看得到。'+TERMS.shop+'模式可以直接下載與自由排版。');add('farm','<b>輸出工作室</b>：養殖艙的「拍照」把預覽中的房間帶進排版，每種風格都能放房間（像素版放大不糊）；GIF 會動，PNG 是預覽停在的那一格。'+TERMS.owner+'在公開頁的養殖艙也用「拍照」，自己的個體、身上飾品都已持有時才能下載。');add('farm','<b>像素風格</b>：「像素遊戲介面」的版面 a、b 把棲息地放在遊戲視窗裡、生物站在外面（道具欄在下或在右），c 大視窗把棲息地和生物放進同一個視窗，道具欄放身上的飾品、狀態列放'+TERMS.code+'與資料；「像素角色名片」的版面是只有生物、場景插圖、名牌三種。每個元件都能拖曳。「畫面裡有」可以開關個體、棲息地與缸體；缸體逐項開關只有'+TERMS.shop+'模式與後台的輸出有，'+TERMS.owner+'拍照照後台「'+TERMS.owner+'的養殖艙」的設定。');add('farm','<b>我的組合</b>存在瀏覽器（可以下載／匯入 JSON）。'+TERMS.owner+'可以試用沒持有的飾品與棲息地，但畫面有浮水印、不能拍照；訪客從「以訪客身分進入」只能用模板生物。');})();
 ;(function(){const add=(k,t)=>{if(TAB_HELP[k])TAB_HELP[k][1].push(t);};add('farm','<b>拍照的圖層</b>：預覽上方的「圖層」打開圖層清單：上面的在最前面，按住一列上下拖曳（或 Alt＋↑↓）調整前後；純裝飾的元素合成一列「裝飾」，可以展開；浮水印永遠在最上層。點清單的一列或直接點海報上的元素＝選取，旁邊出現小面板（大小、旋轉、隱藏、重設）；選取中拖曳預覽＝移動、滾輪或雙指＝縮放，點空白處或按 Esc 結束。填滿版面時，拖曳「生物」＝調入鏡範圍。標題、副標、標語、對話框、字詞各自是一個圖層。預覽下方是縮放、置中與視角歸零。');add('farm','<b>'+TERMS.owner+'拍照時的缸體</b>：背景、側牆倒影、水面、牆的厚度、牆角線、外框、名牌、地面、影子、特效由後台「'+TERMS.owner+'的養殖艙」設定（全站一組，勾選＝顯示），'+TERMS.owner+'不能逐項開關（可以用預覽上方「畫面裡有」的「缸體」一鍵全部關掉，再按一次回到後台的設定）；'+TERMS.shop+'模式與後台的輸出照舊可以逐項開關。');})();
 ;(function(){const add=(k,t)=>{if(TAB_HELP[k])TAB_HELP[k][1].push(t);};
  add('acc','<b>拍照的'+TERMS.mainImg+'</b>：每個風格都可以選「自動調整大小」（整隻生物連同飾品完整放進版面，不裁切）或「填滿版面」（填滿這個風格的'+TERMS.mainImg+'區塊，超出的部分裁掉）。大小用「生物」圖層的「大小」（或選取後滾輪、雙指縮放）。填滿預設對準頭部；選取「生物」圖層後拖曳預覽可以調入鏡範圍，「回到原位」回到預設。裁切只會發生在畫布邊緣或明確的區塊邊框。');
@@ -12632,6 +12814,10 @@ add('studio','<b>取消選取</b>：圖層清單（動畫工作室、主視覺�
  add('acc',pubT);add('items',pubT);
  add('studio','<b>存成成品多錄一段循環</b>：按「存成成品」時會多等幾秒，錄一段 3 秒的循環（240 像素、每秒 12 格的影格拼圖）給圖鑑卡用；魚缸裡小東西的位置、佈景的高度也一起存，讀回來和存的那一刻一樣（之前存的成品照舊：小東西重新掉進去）。');})();
 ;(function(){const add=(k,...xs)=>{if(TAB_HELP[k])TAB_HELP[k][1].push(...xs);};
+ add('acc','<b>亞種專用</b>：在「適用物種」下面勾選亞種，就只有勾選的亞種能戴；不勾＝不限亞種。雜交個體依血統比例最高的亞種判斷。綁定、換裝與公開頁養殖艙的試戴都照這個設定；模板生物沒有亞種，仍可預覽。已經戴著的不會自動取下，編輯區會列出不符的個體。',
+  '<b>DC 卡片</b>：單件＝單一商品公告；顯示中或勾選多件＝系列公告，每個子分類一篇、免費和付費分開，名稱「：」前面的字當系列名。描述、價格、期限、數量、穿戴位置與適用物種都直接取自商品設定，沒有描述就不印。「DC 卡片開場白」可以自己寫，空白＝自動產生。勾「包含'+TERMS.hidden+'資訊」時，內部資訊另外放在最後一則，不要張貼。');
+  add('farm','<b>商品順序與標籤</b>：養殖艙的飾品、棲息地清單與下方輪播，預設新商品在前（看「公開登錄日期」，同一天看'+TERMS.code+'），並帶 NEW、期間限定、特殊限定、數量限定標籤。養殖艙的飾品可以改用「物資頁順序」。');})();
+;(function(){const add=(k,...xs)=>{if(TAB_HELP[k])TAB_HELP[k][1].push(...xs);};
  const t='<b>訪客可以／公開用的圖</b>：成品列多兩行。「訪客可以」是訪客玩互動版本時能做的操作（預設全部打勾；糖果包：提著甩、轉向、翻面、手機傾斜、開關燈，魚缸：點水面、甩、轉視角、手機傾斜、抓小東西再丟、開關燈），勾了立刻存，訪客在公開頁飾品清單的「走進展示艙」、育種道具清單的「進入反應艙」玩的時候照這些開關（沒勾的那個操作沒有反應；開關燈沒勾＝那一件不能切換燈光）。「公開用的圖」只在會帶出去時出現：還有幾張要產生（平常同步後在背景自動產生，按「立即產生」現在就做）、幾張要換到那個物種才產生得到（育種道具的圖只在目前的物種讀得到）。較早存的成品沒有圖鑑卡用的循環，會提示在工作台按「覆蓋成品」重新存一次。';
  add('acc',t);add('items',t);})();
 ;(function(){const add=(k,...xs)=>{if(TAB_HELP[k])TAB_HELP[k][1].push(...xs);};
@@ -12720,6 +12906,7 @@ add('studio','<b>取消選取</b>：圖層清單（動畫工作室、主視覺�
  add('reg','<b>深淵標記</b>（要先在基因庫打開「啟用深淵標記」）：個體的「基因型」區塊最上面顯示這隻的深淵度與階段，每個基因座的每個位置旁有一個 ◆，點一下加上或拿掉標記（改了會記一筆「施加」或「淨化」，同一天同一種合併成一筆）；「全部淨化」清掉這隻所有標記（要按兩下）；「檢定」只寫一筆紀錄，用途是之後公開頁才顯示這隻的潛伏階段。基因型被鎖定時 ◆ 也不能按。清單篩選多了「深淵階段」，堆疊與格狀的卡片上，不是純淨的個體會顯示階段徽章（只有後台看得到）。所有修改都自動存檔，可以用頁首「↶ 還原上一步」復原。');
   add('species','<b>主視覺的拍照模板</b>：主視覺工作室的版面選「拍照模板」，按「在拍照介面編輯」會用拍照的風格、版面、尺寸與文字排這個物種的主視覺（多兩種很寬的橫幅 3:1、2:1；CODES、角色卡、SIGNAL 先不能用這兩種），'+TERMS.mainImg+'沿用上面處理好的'+TERMS.fx+'，可以選'+TERMS.mainImg+'的顏色。按「套用為主視覺」才會存；公開頁顯示同一張。拍照自己的設定不會被改到。');
   add('reg','<b>個體列表的「顯示」</b>預設是「全部」，已售出的個體排在最後；已售出的卡片圖片底邊有「'+TERMS.adopted+'」標籤。公開頁的個體目錄也一樣（預設全部、已售出排最後）。');
+  add('pub','<b>公開的區塊 › 生態資料庫</b>：世界觀設定集（九章，內容是草案，頁面上標「草案」「預留」）。預設關；勾了訪客的主導覽才多「生態資料庫」。圖與影片只在 GitHub 公開版（網站上的 eco/ 資料夾，定稿時另外上傳）；Claude 網址上圖的位置是「影像在公開站」的佔位圖。');
   add('pub','<b>發佈前檢查 › 素材庫缺圖</b>：重新上傳主視覺原圖並按「套用」後會立刻重新檢查；只選了圖還沒按「套用」時，提示不會消失。');
   add('species','<b>主視覺換'+TERMS.fx+'</b>：只改'+TERMS.fx+'再按套用時，原圖留著繼續用；換新圖時，舊圖等雲端也不再用到才刪（同步暫停時不刪）。原圖在素材庫找不到時，面板會提示重新上傳。');
 })();

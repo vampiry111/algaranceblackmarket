@@ -18,12 +18,12 @@ function heroPst(a,...x){const L=HERO_L||(HERO_L=(()=>{
  
  function heroSync(){const R=PST.room;if(!R||R.src!=='hero')return;const col=heroInkOf(R.o,PST.theme,R.ink);if(R.col===col)return;R.col=col;const s=heroLayer(heroArt(R.mask,col));R.L.room=R.L.ind=s;PST.art=null;}
  
- function heroState(c,snap){const th=c.theme,ak=th+'|room',tk=`${th}|${c.lay}|${c.ratio}|room`;
+ function heroState(c,snap){ const th=c.theme,ak=th,tk=`${th}|${c.lay}|${c.ratio}`;
  const fx={...PST.fx};if(c.fx)fx[th]={...c.fx};else delete fx[th];const am={...PST.am};if(c.am)am[ak]={...c.am};else delete am[ak];
  return{theme:th,lay:c.lay,ratio:c.ratio,opt:{...PST.opt,[th]:{...c.opt}},fx,am,tf:{...PST.tf,[tk]:JSON.parse(JSON.stringify(c.tf||{}))},t:{...c.t},sk:[],sel:'',room:snap,src:'room',art:null,artK:'',fk:null,wm:'full',fmt:'png'};}
  
  function heroCap(){const th=PST.theme;const R=PST.room||{};const t={};Object.entries(PST.t||{}).forEach(([k,v])=>{if(typeof v==='string'&&v.trim())t[k]=v;});
- return heroCfg({pst:{theme:th,lay:PST.lay,ratio:PST.ratio,opt:PST.opt[th]||{},fx:PST.fx[th]||null,am:PST.am[th+'|room']||null,tf:PST.tf[pstKey()]||{},t,ink:R.ink||''}});}
+ return heroCfg({pst:{theme:th,lay:PST.lay,ratio:PST.ratio,opt:PST.opt[th]||{},fx:PST.fx[th]||null,am:PST.am[th]||null,tf:PST.tf[pstKey()]||{},t,ink:R.ink||''}});}
  
  function heroRender(cv,mask,o,meta){const run=async()=>{ if(typeof GH_REST!=='undefined'&&!GH_REST.ok){for(let i=0;i<40&&!GH_REST.ok;i++)await new Promise(r=>setTimeout(r,200));if(!GH_REST.ok)ghRestLoad();}
   if(PST.on)return false;const c=heroCfg(o);const snap=heroSnap(mask,o,c,heroInfo(meta));const keep={};HERO_KEYS.forEach(k=>keep[k]=PST[k]);
