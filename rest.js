@@ -1003,7 +1003,7 @@ function renderPubCfgPanels(){const el=document.getElementById('tab-pub');if(!el
  <div class="panel" style="margin-bottom:16px"><h2>公開頁面：${H(spLabel(S))}</h2>
   <label class="tiny" id="pubset-sp" style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" data-pub="on"${p.on?' checked':''}><b>公開這個物種</b></label>
   <p class="tiny muted">別人透過你分享的連結開啟時，只會看到下面勾選的內容：可以瀏覽，也可以使用你開放的工具（配種計算、養殖艙），但不能修改資料、不能用 AI。要讓別人看到，請用頁面的「分享」選單分享連結。目前會公開 <b>${cnt}</b> 隻個體。</p>
-  ${o?`<div class="row"><button class="b" data-act="pubPreview">以訪客身分預覽</button></div>`:''}
+  ${o?`<div class="row"><button class="b" data-act="pubPreview">以訪客身分預覽</button><button class="g" data-act="edbPreview" title="沒有勾選公開也能看，只有你看得到">預覽生態資料庫</button></div>`:''}
   <div class="chrh" style="margin-top:12px">給訪客看的中心資訊</div><div class="row">
    <label class="f" style="flex:1 1 220px">網站名稱（頁首大字與分頁標題）<input data-bind="meta.pub.siteName" data-t="s" value="${H(p.siteName||'')}" placeholder="Algarance Bio-Enhancement &amp; Breeding Center"><span class="tiny muted">水印與驗證字樣固定用 Algarance Bio-Enhancement &amp; Breeding Center，不跟著改</span></label>
    <label class="f" style="flex:1 1 220px">頁首副標（取代工具名稱）<input data-bind="meta.pub.shopSub" data-t="s" value="${H(p.shopSub||'')}"></label>
@@ -1566,8 +1566,10 @@ function cartToggle(c,id,n){const sp=PUB.cur||'';const L=cartList();const k=cart
 function ordMac(key,body){const h=hmac(hexOf(sha256(utf8('algarance-order|'+okNorm(key)))),'order|'+body);return h.match(/../g).slice(0,12).map(x=>OK_A[parseInt(x,16)&31]).join('');}
 function cartWho(){const d=typeof okCur==='function'&&okCur();return d&&!d.test&&!d.adm&&OKV.k?{name:(d.owner&&(d.owner.name||d.owner.id))||'',key:true}:{name:CART.name.trim(),key:false};}
 function cartOrderText(){const L=cartList();const who=cartWho();const it=L.map(x=>[x.c,x.sp||'',x.id]);const body=b64u(JSON.stringify({v:1,n:who.name,o:CART.note.trim(),it,t:Date.now()}));
- const mac=who.key?ordMac(OKV.k,body):'0';const lines=L.map((x,i)=>`${i+1}. ${CART_CN[x.c]}：${x.n}`);
- return[`【訂單】${TERMS.owner}：${who.name||'（未填）'}${who.key?'（已用鑰匙驗證）':''}｜共 ${L.length} 項`,...lines,...(CART.note.trim()?['備註：'+CART.note.trim()]:[]),`ALGO1.${body}.${mac}`].join('\n');}
+ const mac=who.key?ordMac(OKV.k,body):'0';const g=cartLang(),E=g==='zh'?null:langEnOrder(L,who,CART.note.trim(),z=>(LANG.en||(LANG.en=langEnRun())).name(z));
+ if(g==='en')return[E.head,...E.rows.map((x,i)=>`${i+1}. ${x}`),...(E.note?[E.note]:[]),`ALGO1.${body}.${mac}`].join('\n');
+ const lines=L.map((x,i)=>`${i+1}. ${CART_CN[x.c]}：${x.n}${E?' / '+E.rows[i]:''}`);
+ return[`【訂單】${TERMS.owner}：${who.name||'（未填）'}${who.key?'（已用鑰匙驗證）':''}｜共 ${L.length} 項`,...(E?[E.head]:[]),...lines,...(CART.note.trim()?[(E?'備註 / Note：':'備註：')+CART.note.trim()]:[]),`ALGO1.${body}.${mac}`].join('\n');}
 async function cartCopy(){try{await navigator.clipboard.writeText(CART.text);CART.copied=true;}catch(e){CART.copied=false;}cartShow();const t=document.querySelector('#cartdlg [data-cartui="out"]');if(t&&!CART.copied){t.focus();t.select();}if(CART.copied)toast('已複製');}
 function cartClose(){CART.open=false;const m=document.getElementById('cartdlg');if(m)m.hidden=true;}
 function cartShow(again){CART.open=true;let m=document.getElementById('cartdlg');if(!m){m=document.createElement('div');m.id='cartdlg';m.className='modal claim-modal';document.body.appendChild(m);}m.hidden=false;
@@ -1577,9 +1579,9 @@ function cartShow(again){CART.open=true;let m=document.getElementById('cartdlg')
   :`<label class="f" style="margin-top:8px">你的名稱或 DC 帳號<input data-cartui="name" value="${H(CART.name)}" autocomplete="off" placeholder="讓${TERMS.shop}知道是誰"></label><p class="tiny muted" style="margin:2px 0 0">有${TERMS.owner}鑰匙的話，先在模擬養殖解鎖，訂單會自動帶驗證碼。</p>`;
  const out=CART.text?`<p class="tiny" style="margin:10px 0 6px">${CART.copied?'已幫你複製下面的訂單，請把它':'請選取並複製下面的訂單，'}<b>整段一字不動</b>傳給${TERMS.shop}（最後一行是訂單碼）。</p><textarea class="claim-out mono" readonly rows="6" data-cartui="out">${H(CART.text)}</textarea><div class="row" style="margin-top:8px"><button type="button" class="b mini" data-cartui="copy">${CART.copied?'再複製一次':'複製'}</button>${linkBtn(link,`前往傳給${TERMS.shop}`)}</div>`:'';
  m.innerHTML=`<div class="mbox claim-box" role="dialog" aria-modal="true" aria-label="申購清單"><div class="mhead"><div style="flex:1;min-width:0"><b>申購清單（${L.length}）</b></div><button type="button" class="g mini" data-cartui="close">關閉</button></div>
-  ${rows}${L.length?`${idf}<label class="f" style="margin-top:6px">備註（選填）<input data-cartui="note" value="${H(CART.note)}" placeholder="例如：付款方式、想要的數量"></label>
+  ${rows}${L.length?`${idf}<label class="f" style="margin-top:6px">備註（選填）<input data-cartui="note" value="${H(CART.note)}" placeholder="例如：付款方式、想要的數量"></label><div class="f" style="margin-top:8px">訂單文字的語言<div><div class="seg" role="group" aria-label="訂單文字的語言">${[['zh','中文'],['en','English'],['both','中英並列']].map(([k,n])=>`<button type="button" data-cartui="lang|${k}" aria-pressed="${cartLang()===k}">${n}</button>`).join('')}</div></div></div>
   ${CART.err?`<p class="tiny" role="alert" style="color:var(--danger);margin:6px 0 0">${H(CART.err)}</p>`:''}${bad?`<p class="tiny" role="alert" style="color:var(--danger);margin:6px 0 0">有 ${bad} 項不能下單，移除後才能產生訂單。</p>`:''}<div class="row" style="margin-top:10px"><button type="button" class="b" data-cartui="make"${bad?' disabled':''}>產生訂單文字</button><button type="button" class="g mini" data-cartui="clear">清空清單</button></div>${out}`:''}</div>`;}
-function cartMake(){CART.err='';if(!cartList().length)return;if(cartList().some(e=>cartWhy(e))){CART.text='';cartShow();return;}if(!cartWho().key&&!CART.name.trim()){CART.err='請填你的名稱或 DC 帳號';CART.text='';cartShow();const i=document.querySelector('#cartdlg [data-cartui="name"]');if(i)i.focus();return;}CART.text=cartOrderText();CART.copied=false;cartCopy();}
+async function cartMake(){CART.err='';if(!cartList().length)return;if(cartList().some(e=>cartWhy(e))){CART.text='';cartShow();return;}if(!cartWho().key&&!CART.name.trim()){CART.err='請填你的名稱或 DC 帳號';CART.text='';cartShow();const i=document.querySelector('#cartdlg [data-cartui="name"]');if(i)i.focus();return;}if(cartLang()!=='zh'&&!await pkNeed('en')){CART.err='英文載入失敗，請再試一次';CART.text='';cartShow();return;}CART.text=cartOrderText();CART.copied=false;cartCopy();}
 function ordParse(text){return[...String(text||'').matchAll(/ALGO1\.([A-Za-z0-9_-]+)\.([0-9A-Z]{12}|0)\b/g)].map(m=>{let d=null;try{d=JSON.parse(b64uDec(m[1]));}catch(e){}return{body:m[1],mac:m[2],d,ref:'O'+(hashStr(m[1])>>>0).toString(36)};});}
 function ordWho(o){if(o.mac==='0')return null;for(const w of STORE.owners){if(w.key&&w.key.k&&ordMac(w.key.k,o.body)===o.mac)return{w,old:false};for(const k of (w.keyOld||[]))if(ordMac(k,o.body)===o.mac)return{w,old:true};}return{w:null,bad:true};}
 function ordRow(it,oid){const [c,sp,id]=it;
@@ -4041,7 +4043,7 @@ function showDocsAdd(m){const site=m.get('pub/site');if(!site)return;const {owne
  const put=(L,base)=>chunkBy(L,180000,800).map((c,i)=>{const p=i?`pub/${base}_${i+1}`:`pub/${base}`;m.set(p,{id:p.split('/')[1],items:c});return p;});
  site.showDocs=owners.length?put(owners,'showcase'):[];site.verDocs=ver.length?put(ver,'verify'):[];}
 function showCatAt(cat,id){const sp=PUB.sp||{};const L=cat==='hab'?sp.habitats||[]:cat==='item'?sp.items||[]:cat==='acc'?pubAccFor(sp):null;if(!L)return'';const i=L.findIndex(x=>String(cat==='hab'?x.code:x.id)===String(id));return i<0?'':`data-pubcat="${cat}|${i}"`;}
-function ofStamp(cv,lines,official){const x=cv.getContext('2d');const W=cv.width,Hh=cv.height;let fs=Math.max(13,Math.round(Math.min(W,Hh)*.024));x.save();x.font=`600 ${fs}px system-ui,-apple-system,"Noto Sans TC",sans-serif`;
+function ofStamp(cv,lines,official){lines=lines.map(langWm); const x=cv.getContext('2d');const W=cv.width,Hh=cv.height;let fs=Math.max(13,Math.round(Math.min(W,Hh)*.024));x.save();x.font=`600 ${fs}px system-ui,-apple-system,"Noto Sans TC",sans-serif`;
  let tw=Math.max(...lines.map(t=>x.measureText(t).width)); if(tw+fs*3>W){const f2=Math.max(6,Math.floor(fs*W/(tw+fs*3)));tw=tw*f2/fs;fs=f2;x.font=`600 ${fs}px system-ui,-apple-system,"Noto Sans TC",sans-serif`;tw=Math.max(...lines.map(t=>x.measureText(t).width));}const pad=fs*.7,lh=fs*1.4;const bw=tw+pad*2,bh=lh*lines.length+pad*1.2;const bx=Math.max(0,W-bw-fs*.8),by=Math.max(0,Hh-bh-fs*.8);
  x.fillStyle=official?'rgba(18,18,17,.86)':'rgba(255,255,255,.88)';x.fillRect(bx,by,bw,bh);x.strokeStyle=official?'#ffffff':'#121211';x.lineWidth=Math.max(1,fs/12);x.strokeRect(bx+fs*.25,by+fs*.25,bw-fs*.5,bh-fs*.5);
  x.fillStyle=official?'#ffffff':'#121211';x.textBaseline='top';lines.forEach((t,i)=>x.fillText(t,bx+pad,by+pad*.75+i*lh));x.restore();return cv;}
@@ -4521,10 +4523,10 @@ function pstWm(x,W,H,perm,mode,vs){const U=Math.min(W,H)/1000,S=Math.min(W,H);co
    const kf=Math.min(1,S*.6/(w0+fs*2.4),S*.96/(w0*2+fs*2.4));if(kf<1){fs=Math.max(Math.round(U*8),Math.floor(fs*kf));w0=mw(L,fs,.14);}
   const tw=w0+fs*2.4,lh=fs*1.3,rs=fs*5.4,D=Math.hypot(W,H); x.textAlign='left';x.textBaseline='middle';
   x.lineWidth=Math.max(1,fs/14);for(let k=-Math.ceil(D/2/rs)-1;k*rs<D/2+rs;k++)for(let n=-Math.ceil(D/2/tw)-1;n*tw<D/2+tw;n++)L.forEach((s,j)=>{const r=k*rs,c=((k&1)?0:tw/2)+n*tw-w0/2;const y=r+(j-.5)*lh;x.strokeStyle=`rgba(0,0,0,${perm.full?.10:.16})`;x.strokeText(s,c,y);x.fillStyle=`rgba(255,255,255,${perm.full?.16:.24})`;x.fillText(s,c,y);});
-  if(!perm.full){x.rotate(Math.PI/7.5);const f2=Math.round(U*58);x.font=`italic 700 ${f2}px ${PF.bod}`;x.textAlign='center';x.textBaseline='middle';pstLs(x,'0px');x.lineWidth=f2/10;x.strokeStyle='rgba(0,0,0,.28)';const pv=PST.src==='room'?'PREVIEW · 小房間預覽':'PREVIEW · 預覽';x.strokeText(pv,0,0);x.fillStyle='rgba(255,255,255,.55)';x.fillText(pv,0,0);}
+  if(!perm.full){x.rotate(Math.PI/7.5);const f2=Math.round(U*58);x.font=`italic 700 ${f2}px ${PF.bod}`;x.textAlign='center';x.textBaseline='middle';pstLs(x,'0px');x.lineWidth=f2/10;x.strokeStyle='rgba(0,0,0,.28)';const pv=langWm(PST.src==='room'?'PREVIEW · 小房間預覽':'PREVIEW · 預覽');x.strokeText(pv,0,0);x.fillStyle='rgba(255,255,255,.55)';x.fillText(pv,0,0);}
   x.restore();x.save();}
   
- const nm=`© ${who} · ${N1} ${N2}`,vf=perm.code?`驗證 ${perm.id} · ${perm.code}`:'';const lim=W-U*44;let fs=Math.round(U*15);let L=[vf?nm+' · '+vf:nm];let tw=mw(L,fs,.12);
+ const nm=`© ${who} · ${N1} ${N2}`,vf=perm.code?langWm(`驗證 ${perm.id} · ${perm.code}`):'';const lim=W-U*44;let fs=Math.round(U*15);let L=[vf?nm+' · '+vf:nm];let tw=mw(L,fs,.12);
  if(tw+fs*1.2>lim){const f2=Math.floor(fs*lim/(tw+fs*1.2));if(f2>=U*11)fs=f2;else{L=vf?[nm,vf]:[`© ${who} · ${N1}`,N2];tw=mw(L,fs,.12);if(tw+fs*1.2>lim)fs=Math.max(6,Math.floor(fs*lim/(tw+fs*1.2)));}tw=mw(L,fs,.12);}
  const pad=fs*.6,lh=fs*1.3,bh=fs+lh*(L.length-1)+pad*2;
   if(mode==='box'){x.restore();return{x:W-tw-pad*2-U*22,y:H-bh-U*22,w:tw+pad*2,h:bh};}
@@ -12906,7 +12908,7 @@ add('studio','<b>取消選取</b>：圖層清單（動畫工作室、主視覺�
  add('reg','<b>深淵標記</b>（要先在基因庫打開「啟用深淵標記」）：個體的「基因型」區塊最上面顯示這隻的深淵度與階段，每個基因座的每個位置旁有一個 ◆，點一下加上或拿掉標記（改了會記一筆「施加」或「淨化」，同一天同一種合併成一筆）；「全部淨化」清掉這隻所有標記（要按兩下）；「檢定」只寫一筆紀錄，用途是之後公開頁才顯示這隻的潛伏階段。基因型被鎖定時 ◆ 也不能按。清單篩選多了「深淵階段」，堆疊與格狀的卡片上，不是純淨的個體會顯示階段徽章（只有後台看得到）。所有修改都自動存檔，可以用頁首「↶ 還原上一步」復原。');
   add('species','<b>主視覺的拍照模板</b>：主視覺工作室的版面選「拍照模板」，按「在拍照介面編輯」會用拍照的風格、版面、尺寸與文字排這個物種的主視覺（多兩種很寬的橫幅 3:1、2:1；CODES、角色卡、SIGNAL 先不能用這兩種），'+TERMS.mainImg+'沿用上面處理好的'+TERMS.fx+'，可以選'+TERMS.mainImg+'的顏色。按「套用為主視覺」才會存；公開頁顯示同一張。拍照自己的設定不會被改到。');
   add('reg','<b>個體列表的「顯示」</b>預設是「全部」，已售出的個體排在最後；已售出的卡片圖片底邊有「'+TERMS.adopted+'」標籤。公開頁的個體目錄也一樣（預設全部、已售出排最後）。');
-  add('pub','<b>公開的區塊 › 生態資料庫</b>：世界觀設定集（九章，內容是草案，頁面上標「草案」「預留」）。預設關；勾了訪客的主導覽才多「生態資料庫」。圖與影片只在 GitHub 公開版（網站上的 eco/ 資料夾，定稿時另外上傳）；Claude 網址上圖的位置是「影像在公開站」的佔位圖。');
+  add('pub','<b>公開的區塊 › 生態資料庫</b>：世界觀設定集（十四章，ED-00 凡例＋ED-01～13，內容是草案，頁面上標「草案」「預留」）。預設關；勾了訪客的主導覽才多「生態資料庫」。圖與影片在網頁旁邊的 eco/ 資料夾：Claude 網址發佈時一起放，GitHub 公開站要另外上傳；載不到時顯示「影像在公開站」的佔位圖。還沒公開想先看：按上面的「預覽生態資料庫」，只有你看得到。');
   add('pub','<b>發佈前檢查 › 素材庫缺圖</b>：重新上傳主視覺原圖並按「套用」後會立刻重新檢查；只選了圖還沒按「套用」時，提示不會消失。');
   add('species','<b>主視覺換'+TERMS.fx+'</b>：只改'+TERMS.fx+'再按套用時，原圖留著繼續用；換新圖時，舊圖等雲端也不再用到才刪（同步暫停時不刪）。原圖在素材庫找不到時，面板會提示重新上傳。');
 })();

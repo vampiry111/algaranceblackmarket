@@ -3244,6 +3244,10 @@ body:not(.visitor) .cart-fab{display:none}
 #tryon .ptry-it{justify-content:flex-start}
 #tryon .ptry-it .ptry-th{position:relative;flex:none;overflow:hidden}
 #tryon .ptry-it .ptry-th img{position:absolute;inset:0;margin:auto}
+
+.langsw{display:none}
+body.visitor .langsw{display:inline-flex;align-self:flex-start;flex:none}
+.langsw button{padding:5px 10px}
 </style>
 
 <div class="wrap">
@@ -3251,8 +3255,8 @@ body:not(.visitor) .cart-fab{display:none}
 <header>
   <div class="card-title">Algarance Bio-Enhancement &amp; Breeding Center<small>新物種收容及育種研究中心</small></div>
   <div class="spbar"><label class="f">目前物種<select id="sp-cur" aria-label="切換物種"></select></label><span class="tiny muted" id="hdrName"></span><span class="tiny muted savestat" id="savestat" aria-live="polite"></span><span class="gubar" id="gu-bar"></span></div>
-  <p>結合小鼠遺傳命名（基因^等位、品系、F/N 世代）與孔雀魚交易命名（體色·花紋·尾型），依孟德爾遺傳、連鎖重組、性聯、上位、多基因、突變與棲息地選汰計算子代。資料自動存在此瀏覽器，請定期於「匯入匯出」備份。</p>
   <div class="themesw seg" role="group" aria-label="開關燈"><button type="button" data-theme-set="light" aria-pressed="true" title="白色主體">☀ 開燈</button><button type="button" data-theme-set="dark" aria-pressed="false" title="黑色主體">☾ 關燈</button></div>
+  <div class="langsw seg" role="group" aria-label="語言 Language" data-noen><button type="button" data-lang-set="zh" aria-pressed="true" lang="zh-Hant">中文</button><button type="button" data-lang-set="en" aria-pressed="false" lang="en">EN</button></div>
   <canvas id="decor-emblem" width="0" height="0" aria-hidden="true" hidden></canvas>
 </header>
 <div id="decor-hero" class="decor-hero" hidden></div>
