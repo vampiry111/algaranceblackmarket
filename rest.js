@@ -942,7 +942,7 @@ function pubSpeciesDocs(m,k){const p=pubCfg();const hide=secretSet();const sec=p
   if(sec.items)amPdPubDocs(m,'item',k);}
 function pubDocs(){
   
- const m=new Map();const on=STORE.species.filter(sp=>pubCfg(sp).on);const built=new Set();const accDocs=on.length?pubAccDocs(m):[];m.set('pub/site',{title:siteNameOf(S),help:phPub(), sub:pubCfg(S).shopSub||'',accDocs, wm:tpvPub(),wear:STORE.wear.map(wearFit),accSub:pubSub(STORE.accSub),accSpot:spotPubDoc('acc'),bnTpl:bnTplPub(), ...(Array.isArray(STORE.pstTpl)&&STORE.pstTpl.length?{pstTpl:STORE.pstTpl}:{}),show:pubShowDoc(),species:on.map(sp=>({key:spKey(sp),seg:spSeg(sp),name:spLabel(sp)}))});on.forEach(sp=>{const k=spSeg(sp);if(sp!==S&&CLOUD.last.has('pub/'+k))return;built.add(k);withSpecies(sp,()=>pubSpeciesDocs(m,k));});let res={m,built,on:new Set(on.map(spSeg))};
+ const m=new Map();const on=STORE.species.filter(sp=>pubCfg(sp).on);const built=new Set();const accDocs=on.length?pubAccDocs(m):[];m.set('pub/site',{title:siteNameOf(S),help:phPub(), sub:pubCfg(S).shopSub||'',accDocs, wm:tpvPub(),wear:STORE.wear.map(wearFit),accSub:pubSub(STORE.accSub),accSpot:spotPubDoc('acc'),bnTpl:bnTplPub(),ecoHide:ECO_PUB.run('get'),ecoIntro:ECO_PUB.run('intro'),  ...(Array.isArray(STORE.pstTpl)&&STORE.pstTpl.length?{pstTpl:STORE.pstTpl}:{}),show:pubShowDoc(),species:on.map(sp=>({key:spKey(sp),seg:spSeg(sp),name:spLabel(sp)}))});on.forEach(sp=>{const k=spSeg(sp);if(sp!==S&&CLOUD.last.has('pub/'+k))return;built.add(k);withSpecies(sp,()=>pubSpeciesDocs(m,k));});let res={m,built,on:new Set(on.map(spSeg))};
   
  try{okDocs(res.m);}catch(e){console.error(e);}if(!PUB_DRY){ try{hwpKick(true);}catch(e){}try{tpvKick();}catch(e){}}
   
@@ -1009,7 +1009,7 @@ function renderPubCfgPanels(){const el=document.getElementById('tab-pub');if(!el
    <label class="f" style="flex:1 1 220px">頁首副標（取代工具名稱）<input data-bind="meta.pub.shopSub" data-t="s" value="${H(p.shopSub||'')}"></label>
    <label class="f" style="flex:1 1 220px">購買或聯絡連結（例如 DC 伺服器邀請）<input data-bind="meta.pub.buyLink" data-t="s" value="${H(p.buyLink||'')}" placeholder="https://discord.gg/…"></label>
    <label class="f" style="flex:1 1 100%">如何購買（顯示在公開頁最上方）<textarea class="autogrow" rows="2" data-bind="meta.pub.buyText" data-t="s" placeholder="例：在 DC 私訊我或到 #認領頻道留言${TERMS.code}，確認後於 24 小時內付款。">${H(p.buyText||'')}</textarea></label></div>
-  <div class="chrh" style="margin-top:12px">公開的區塊</div><div class="chips">${PUB_SECT.map(([k,n])=>`<label><input type="checkbox" data-pub="sec|${k}"${p.sections[k]?' checked':''}>${H(n)}</label>`).join('')}</div>${pubHomePdHtml(p)}${pubHomeNrHtml(p) }
+  <div class="chrh" style="margin-top:12px">公開的區塊</div><div class="chips">${PUB_SECT.map(([k,n])=>`<label><input type="checkbox" data-pub="sec|${k}"${p.sections[k]?' checked':''}>${H(n)}</label>`).join('')}</div>${ECO_PUB.run('html') }${pubHomePdHtml(p)}${pubHomeNrHtml(p) }
   <div class="chrh" id="pubset-st">公開哪些狀態的個體</div><div class="chips">${Object.entries(STATUS).map(([k,n])=>`<label><input type="checkbox" data-pub="st|${k}"${p.status.includes(k)?' checked':''}>${H(n)}</label>`).join('')}</div>
   <div class="chrh">其他</div><div class="chips">
    <label><input type="checkbox" data-pub="opt|rarity"${p.rarity?' checked':''}>稀有度等級</label><label><input type="checkbox" data-pub="opt|colors"${p.colors?' checked':''}>色票</label>
@@ -1027,7 +1027,7 @@ function renderPubCfgPanels(){const el=document.getElementById('tab-pub');if(!el
  html+=`<div class="panel">${phEd('html')}</div>`; 
  if(o||CLOUD.mode==='local')html+=ghPanel();keepScroll(el);el.innerHTML=html;}
 function onPubChange(t){const p=pubCfg();const [k,v]=t.dataset.pub.split(/\|(.*)/s);
- if(k==='on')p.on=t.checked;else if(k==='sec')p.sections[v]=t.checked?1:0;else if(k==='opt')p[v]=t.checked?1:0;
+ if(k==='on')p.on=t.checked;else if(k==='eco')ECO_PUB.run('set',v,t.checked); else if(k==='ecoi')ECO_PUB.run('setIntro',v,t.value); else if(k==='sec')p.sections[v]=t.checked?1:0;else if(k==='opt')p[v]=t.checked?1:0;
  else if(k==='st'){p.status=p.status.filter(x=>x!==v);if(t.checked)p.status.push(v);}else if(k==='fold'){if(t.checked)p.folders[v]=1;else delete p.folders[v];}
  else if(k==='bat'){if(t.checked)delete p.hideBatches[v];else p.hideBatches[v]=1;}else if(k==='sec_l'){const l=S.loci.find(x=>x.sym===v);if(l)l.secret=t.checked;}
  else if(k==='hab'){const h=S.habitats[+v];if(h)h.hide=!t.checked;}else if(k==='item'){const it=S.items[+v];if(it)it.hide=!t.checked;}
@@ -1056,7 +1056,7 @@ async function ghBuild(get){get=get||(async u=>{const r=await fetch(u);if(!r.ok)
  const out=ghRewrite(docs,map);await ghOwnerKeys(out,map,get,files,missing); GH.pd=ghPdSplit(out,files); for(const [id,name] of [...(typeof imxIndAst==='function'?imxIndAst():[]),...(typeof ftLfAst==='function'?ftLfAst():[])]){if(!/^[0-9a-f]{32}$/.test(id))continue;try{const b=await get('/_blob/'+id);files.push({name,data:new Uint8Array(await b.arrayBuffer())});}catch(e){}}
  let page=null;try{page=await (await get('public.html')).text();}catch(e){} if(page)page=ghPageTitle(page,siteNameOf(S),pubCfg(S).shopSub);
   GH.bake=page&&typeof ghBake==='function'?await ghBake(files,out,page):{n:0};
-  if(page&&typeof ghSplitPage==='function'){const sp=ghSplitPage(page,GH.bake.snap||'');if(sp.app){page=sp.index;files.push({name:'app.js',data:enc.encode(sp.app)}); if(sp.rest)files.push({name:'rest.js',data:enc.encode(sp.rest)}); (sp.packs||[]).forEach(k=>files.push({name:k.file,data:enc.encode(k.js)}));(sp.embeds||[]).forEach(e=>files.push({name:e.name,data:okUnb64(e.b64)}));}}
+  if(page&&typeof ghSplitPage==='function'){const sp=ghSplitPage(page,GH.bake.snap||'');if(sp.app){page=sp.index;files.push({name:'app.js',data:enc.encode(sp.app)}); if(sp.rest)files.push({name:'rest.js',data:enc.encode(sp.rest)}); ECO_PUB.run('pack',sp.packs||[]) .forEach(k=>files.push({name:k.file,data:enc.encode(k.js)}));(sp.embeds||[]).forEach(e=>files.push({name:e.name,data:okUnb64(e.b64)}));}}
  files.unshift({name:'data.json',data:enc.encode(JSON.stringify({v:1,at:new Date().toISOString(),docs:out}))});
  if(page)files.unshift({name:'index.html',data:enc.encode(page)});else missing.push('index.html');
  files.push({name:'.nojekyll',data:new Uint8Array(0)});
@@ -11814,6 +11814,35 @@ ${habs}`,('{"habitats":[{"code":"棲息地'+TERMS.code+'","s":數字,"why":"一�
   const ind=newInd({...(UI.newVarLock!==false?txNewTax(UI.newVar||defVar()):{bg:txBg(variantsOf(S).find(v=>v.code===r.variant))}),origin:variantsOf(S).some(v=>v.code===r.variant)?r.variant:'',nick:String(r.nick||''),sex:r.sex==='M'?'M':'F',hab:S.habitats.some(h=>h.code===r.hab)?r.hab:'',note:r.note?'AI 設計：'+r.note:'',desc:String(r.desc||r.note||'')});unlockNew(ind);
   const g=r.g&&typeof r.g==='object'?r.g:{};S.loci.forEach(l=>{const v=g[l.sym];ind.g[l.sym]=Array.isArray(v)?[v[0]??null,v[1]??null]:[null,null];});normalizeG(ind);ind.pal=genePalette(ind,true);S.inds.push(ind);UI.open=ind.id;return`已新增 ${ind.id} ${ind.nick}。`;}
 });
+;Object.assign(ECO_PUB,{run:function(op,a,on){
+ const keys=o=>Object.keys(o||{}).filter(k=>o[k]),get=()=>{const h={ch:new Set(),hab:new Set()};STORE.species.forEach(sp=>{const e=pubCfg(sp).sections.ecoHide||{};keys(e.ch).forEach(k=>h.ch.add(k));keys(e.hab).forEach(k=>h.hab.add(k));});return{ch:[...h.ch].sort(),hab:[...h.hab].sort()};};
+ if(op==='get')return get();
+ const intro=()=>{for(const sp of STORE.species){const a=pubCfg(sp).sections.ecoIntro;if(Array.isArray(a)&&a.length===3)return a.map(String);}return['1','2','3'];};
+ if(op==='intro')return intro();
+ if(op==='setIntro'){const v=intro();if(!(+a in v))return;v[+a]=String(on);STORE.species.forEach(sp=>{pubCfg(sp).sections.ecoIntro=v.slice();});return;}
+ if(op==='set'){const h=get(),[g,k]=a.split('|');if(!h[g])return;h[g]=h[g].filter(x=>x!==k);if(!on)h[g].push(k);const O=l=>Object.fromEntries(l.map(x=>[x,1]));STORE.species.forEach(sp=>{pubCfg(sp).sections.ecoHide={ch:O(h.ch),hab:O(h.hab)};});return;}
+ if(op==='html'){const h=get(),d=edbDoc(),old=document.getElementById('ecoh'),open=!!(old&&old.open),nc=d.chs.filter(c=>h.ch.includes(c[0])).length,nh=d.b.filter(b=>h.hab.includes(b.id)).length;
+  const box=(g,k,n)=>`<label><input type="checkbox" data-pub="eco|${g}|${H(k)}"${h[g].includes(k)?'':' checked'}>${H(n)}</label>`;
+  const land=()=>{const v=intro(),L=d.b.filter(b=>b.intro),off=v.map(id=>d.b.find(b=>b.id===id)).filter(b=>!b||!b.intro||h.hab.includes(b.id)).map(b=>b?b.n:'（找不到）');
+   return`<div id="ecoi" style="margin-top:10px"><div class="chrh">生態資料庫的登陸動畫</div><div class="row" style="display:flex;flex-wrap:wrap;gap:8px 12px">${['第一站（艙門打開、走下船）','第二站（飛越）','第三站（升空，停在這裡）'].map((n,i)=>`<label class="f" style="flex:1 1 200px;max-width:300px">${n}<select data-pub="ecoi|${i}">${L.map(b=>`<option value="${H(b.id)}"${b.id===v[i]?' selected':''}>${+b.id?'ST.'+H(b.id):'異常'} ${H(b.n)}${h.hab.includes(b.id)?'（沒公開）':''}</option>`).join('')}</select></label>`).join('')}</div>
+   <p class="tiny muted">所有物種共用。只列出錄好登陸片段的棲息地，三站可以重複。播完會停在第三站的主視覺。改完要重新匯出上傳，GitHub 公開站才會換。</p>${off.length?`<p class="tiny" role="status"><b>現在不會播登陸動畫</b>：${H([...new Set(off)].join('、'))}沒有公開。</p>`:''}</div>`;};
+  return`<details id="ecoh"${open?' open':''} style="margin-top:8px"><summary><b>生態資料庫的公開範圍</b> <span class="tiny muted">${nc||nh?`${TERMS.hidden}：${nc} 章、${nh} 個棲息地`:'全部公開'}</span></summary>
+  <p class="tiny muted">取消勾選＝${TERMS.hidden}，所有物種共用。沒公開的章不出現在選單；沒公開的棲息地連同縮圖、介紹、場景圖和只在那裡的動植物一起拿掉，其他地方提到它的句子顯示「未公開」。登陸動畫選到的棲息地有任何一個沒公開，就不播登陸動畫；主視覺的登陸點影片照舊。</p>
+  <p class="tiny muted">匯出 GitHub 公開版時，沒公開的文字會一起拿掉；改完要重新匯出上傳。Claude 網址只是不顯示，懂技術的人仍可從原始碼看到；已經上傳到 GitHub 的圖片與影片也不會自動移除。</p>
+  <div class="chrh">章節</div><div class="chips">${d.chs.map(c=>box('ch',c[0],'ED-'+c[0]+' '+c[1])).join('')}</div>
+  <div class="chrh">棲息地</div><div class="chips">${d.b.map(b=>box('hab',b.id,(+b.id?'ST.'+b.id+' ':'異常 ')+b.n)).join('')}</div></details>${land()}`;}
+ if(op==='pack'){const live=STORE.species.some(sp=>{const p=pubCfg(sp);return p.on&&p.sections.ecodb;}),h=get();if(live&&!h.ch.length&&!h.hab.length)return a;
+  const z=edbDoc(),all=o=>({css:o.css,hero:o.hero,foot:o.foot,ch:Object.fromEntries(Object.keys(o.ch).map(c=>[c,o.ch[c]]))}),none={css:'',hero:'',foot:'',ch:{}};let zh={...none,chs:[],b:[],land:{}},en=none,css='';
+  if(live){const old=document.getElementById('lang-edb-css'),E=langEdbDoc(z),c=z.cut(z,h,z,false);zh={...all(c),chs:c.chs,b:c.b,land:c.land};const e=z.cut(E,h,z,true);en={...all(e),land:e.land};const s=document.getElementById('lang-edb-css');css=s?s.textContent:'';if(!old&&s)s.remove();}
+   
+  const shown=new Set();STORE.species.forEach(sp=>{const p=pubCfg(sp);if(p.on&&p.sections.hab)habsOf(sp).forEach(x=>{if(!x.hide)shown.add(x.name);});});
+  const off=new Set();z.b.forEach(b=>{if(live&&!h.hab.includes(b.id))return;off.add(b.st);if(!shown.has(b.n))off.add(b.n);});
+  const bad=n=>{throw new Error('生態資料庫的公開範圍沒有套用成功（'+n+'），已停止匯出');},put=(js,s,e,t)=>{const i=js.indexOf(s),j=e?js.indexOf(e,i):js.lastIndexOf('\n;GH_PK[');if(i<0||j<0)bad(s);return js.slice(0,i)+t+js.slice(j);};
+  const seen=new Set(),r=a.map(k=>{seen.add(k.name);
+   if(k.name==='edb')return{...k,js:put(k.js,'function edbDoc(','function edbMedia(','function edbDoc(){return '+JSON.stringify(zh)+';}\n')};
+   if(k.name==='enedb')return{...k,js:'function langEdbDoc(){if(!document.getElementById("lang-edb-css")){const s=document.createElement("style");s.id="lang-edb-css";s.textContent='+JSON.stringify(css)+';document.head.appendChild(s);}return '+JSON.stringify(en)+';}'+k.js.slice(k.js.lastIndexOf('\n;GH_PK['))};
+   if(k.name==='en')return{...k,js:k.js.split('\n').filter(l=>{const i=l.indexOf('⇒');return i<1||!off.has(l.slice(0,i));}).join('\n')};return k;});
+  if(!seen.has('edb')||!seen.has('enedb'))bad('缺少包');return r;}}});
 ;Object.assign(AI_TASKS,{
   
  accd:async()=>{const r=await ask(`設計 1 件飾品商品（給個體穿戴的裝飾），與現有飾品不同。可穿戴位置只能從這些${TERMS.code}選 1～2 個：${STORE.wear.map(w=>w.k+'='+w.n).join('、')}。現有飾品：${STORE.acc.map(a=>a.name+(a.kind?'（'+a.kind+'）':'')).join('、')||'無'}。`,'{"name":"繁中名","en":"English 名稱","kind":"類別（例如帽子、項圈、翼飾）","slots":["穿戴位置'+TERMS.code+'"],"desc":"一兩句商品說明","kw":"關鍵字，以頓號分隔","price":""}');
@@ -12908,7 +12937,8 @@ add('studio','<b>取消選取</b>：圖層清單（動畫工作室、主視覺�
  add('reg','<b>深淵標記</b>（要先在基因庫打開「啟用深淵標記」）：個體的「基因型」區塊最上面顯示這隻的深淵度與階段，每個基因座的每個位置旁有一個 ◆，點一下加上或拿掉標記（改了會記一筆「施加」或「淨化」，同一天同一種合併成一筆）；「全部淨化」清掉這隻所有標記（要按兩下）；「檢定」只寫一筆紀錄，用途是之後公開頁才顯示這隻的潛伏階段。基因型被鎖定時 ◆ 也不能按。清單篩選多了「深淵階段」，堆疊與格狀的卡片上，不是純淨的個體會顯示階段徽章（只有後台看得到）。所有修改都自動存檔，可以用頁首「↶ 還原上一步」復原。');
   add('species','<b>主視覺的拍照模板</b>：主視覺工作室的版面選「拍照模板」，按「在拍照介面編輯」會用拍照的風格、版面、尺寸與文字排這個物種的主視覺（多兩種很寬的橫幅 3:1、2:1；CODES、角色卡、SIGNAL 先不能用這兩種），'+TERMS.mainImg+'沿用上面處理好的'+TERMS.fx+'，可以選'+TERMS.mainImg+'的顏色。按「套用為主視覺」才會存；公開頁顯示同一張。拍照自己的設定不會被改到。');
   add('reg','<b>個體列表的「顯示」</b>預設是「全部」，已售出的個體排在最後；已售出的卡片圖片底邊有「'+TERMS.adopted+'」標籤。公開頁的個體目錄也一樣（預設全部、已售出排最後）。');
-  add('pub','<b>公開的區塊 › 生態資料庫</b>：世界觀設定集（十四章，ED-00 凡例＋ED-01～13，內容是草案，頁面上標「草案」「預留」）。預設關；勾了訪客的主導覽才多「生態資料庫」。圖與影片在網頁旁邊的 eco/ 資料夾：Claude 網址發佈時一起放，GitHub 公開站要另外上傳；載不到時顯示「影像在公開站」的佔位圖。還沒公開想先看：按上面的「預覽生態資料庫」，只有你看得到。');
+  add('pub','<b>公開的區塊 › 生態資料庫</b>：世界觀設定集（十四章，ED-00 凡例＋ED-01～13，內容已定案；還沒填的位置標「預留」）。預設關；勾了訪客的主導覽才多「生態資料庫」。圖與影片在網頁旁邊的 eco/ 資料夾：Claude 網址發佈時一起放，GitHub 公開站要另外上傳；載不到時顯示「影像在公開站」的佔位圖。還沒公開想先看：按上面的「預覽生態資料庫」，只有你看得到。');
+  add('pub','<b>生態資料庫的登陸動畫</b>：三個選單分別是第一站（艙門打開、走下船）、第二站（飛越）、第三站（升空，停在這裡）。只列出錄好登陸片段的棲息地；選到沒公開的棲息地就不播。訪客每次開網頁第一次點進「生態資料庫」時自動播一次，手機不自動播，按「↻ 重播登陸」隨時可以看。'); add('pub','<b>生態資料庫的公開範圍</b>：在「公開的區塊」下面展開，可以逐章、逐個棲息地取消公開（所有物種共用）。匯出公開版時沒公開的文字會拿掉；總開關關著時整份文稿都不放進匯出檔。之後要公開，勾選後重新匯出上傳。');
   add('pub','<b>發佈前檢查 › 素材庫缺圖</b>：重新上傳主視覺原圖並按「套用」後會立刻重新檢查；只選了圖還沒按「套用」時，提示不會消失。');
   add('species','<b>主視覺換'+TERMS.fx+'</b>：只改'+TERMS.fx+'再按套用時，原圖留著繼續用；換新圖時，舊圖等雲端也不再用到才刪（同步暫停時不刪）。原圖在素材庫找不到時，面板會提示重新上傳。');
 })();

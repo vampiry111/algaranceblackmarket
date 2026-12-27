@@ -1227,7 +1227,7 @@ const v397Mb=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/
 const CLOUD={db:null,mode:'boot',last:new Map(),rev:null,timer:null,busy:false,dirty:false,conflict:false,msg:'',err:'',lastAt:null,preview:false};
 const PUB={site:null,cur:'',sp:null,inds:[],tab:'home' ,q:'',st:'all' ,loading:false};
 const PUB_DEF={shopSub:'新物種收容及育種研究中心' ,buyText:'',buyLink:'',on:false,sections:{home:1 ,catalog:1,genes:0,hab:1,items:1,acc:1,calc:1,spec:0,ecodb:0 },status:['sale','reserved','sold','back','keep'] ,folders:{},hideBatches:{},buyer:0,colors:1,poly:1,rarity:1,tryon:1,homePd:'' ,homeNr:'' };
-const PUB_SECT=[['home','首頁（訪客一進來看到的總覽；關掉＝一進來是個體目錄）'],['catalog','個體目錄'],['genes','基因庫（不含機密基因）'],['hab','棲息地'],['items','育種道具'],['acc','飾品'],['calc','配種計算（訪客可在自己的瀏覽器試算）'],['spec','命名規格'],['ecodb','生態資料庫（世界觀設定集；內容是草案）'] ];
+const PUB_SECT=[['home','首頁（訪客一進來看到的總覽；關掉＝一進來是個體目錄）'],['catalog','個體目錄'],['genes','基因庫（不含機密基因）'],['hab','棲息地'],['items','育種道具'],['acc','飾品'],['calc','配種計算（訪客可在自己的瀏覽器試算）'],['spec','命名規格'],['ecodb','生態資料庫（世界觀設定集）'] ];
 
 const encSeg=s=>{const e=String(s).replace(/[^A-Za-z0-9_\-:@]/g,c=>'~'+c.codePointAt(0).toString(16)+'.');return e.length>150?'h'+hashStr(s).toString(36)+'-'+e.slice(0,100):e||'_';};
 const spSeg=sp=>'sp_'+encSeg(spKey(sp));
@@ -2730,6 +2730,9 @@ function calcKeyInds(){const d=okCur();const L=d&&d.cg&&d.cg[PUB.cur];if(!L||!L.
 
  
 
+
+
+const ECO_PUB={};
  
 
 

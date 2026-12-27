@@ -63,37 +63,6 @@ ${o}展示櫃⇒Keeper showcase
 名詞表⇒Glossary
 物種名錄與親緣樹⇒Species list and family tree
 現實對照與參考文獻⇒Real-world comparison and references
-ST.1 高山⇒ST.1 High mountain
-ST.2 雨林⇒ST.2 Rainforest
-ST.3 水域邊緣⇒ST.3 Water margin
-ST.4 草原⇒ST.4 Grassland
-ST.5 深淵⇒ST.5 Abyss
-ST.6 熱帶森林⇒ST.6 Tropical forest
-ST.7 沙漠⇒ST.7 Desert
-ST.8 冰原⇒ST.8 Ice field
-ST.9 礁⇒ST.9 Reef
-ST.10 溪瀑⇒ST.10 Streams and falls
-ST.11 熱泉⇒ST.11 Hot springs
-ST.12 鹼性泉⇒ST.12 Alkaline springs
-ST.13 潮灘⇒ST.13 Tidal flat
-ST.14 寒帶森林⇒ST.14 Boreal forest
-ST.15 溫帶森林⇒ST.15 Temperate forest
-ST.16 冰棚⇒ST.16 Ice shelf
-ST.17 洞窟⇒ST.17 Cavern
-赤道低地林⇒Equatorial Lowland Forest
-霧岸沙漠⇒Fogshore Desert
-極冠冰原⇒Polar Crown Icefield
-彩骨礁⇒Painted-Bone Reef
-霧瀑谷⇒Mistfall Valley
-熱泉臺地⇒Hot Spring Terraces
-氫泉白林⇒Hydrogen-Spring White Grove
-正時潮原⇒Fixed-Hour Tideflat
-霜刺林⇒Frostspine Forest
-褪青林⇒Fading-Teal Forest
-垂園冰棚⇒Hanging-Garden Ice Shelf
-響燈洞窟⇒Sounding-Lamp Cavern
-異常 夢境域⇒Anomaly Dreamscape
-異常 夜晚之書⇒Anomaly Book of the Nights
 登陸點⇒Landing site
 觀察窗⇒Observation window
 新發表的棲息地⇒Newly published habitat
@@ -179,11 +148,7 @@ ${TERMS.code}⇒Code
 異常空間⇒Anomalous space
 水域⇒Aquatic
 陸域⇒Terrestrial
-雪嚎稜線⇒Snow-Howl Ridge
 鯨骨丘陵⇒Whale Bone Hill
-溺影海溝⇒Drowned Trench
-綠幕林冠⇒Green-Veil Canopy
-紗潮淺灘⇒Veiltide Shallows
 素色⇒Solid
 蓬尾⇒Fluffy tail
 蓬尾輪廓⇒Fluffy tail
@@ -309,6 +274,7 @@ ${o}下載的正式穿搭圖右下角有「驗證」一行；貼到這裡，就�
 （沒有戴飾品）⇒(no accessories)
 同一位⇒the same
 未公開展示櫃）⇒showcase not public)
+未公開⇒Not released
 查看展示櫃⇒View showcase
 沒有符合的${o}。⇒No matching keepers.
 我的展示櫃⇒My showcase
@@ -369,6 +335,25 @@ Admit One · 入場⇒Admit One
 內測限定⇒Closed-beta exclusive
 沉入異界邊緣的幽暗海溝，終年無光。在此出生的個體更容易顯現深淵突變，但也要承受稀少食物與異常空間的考驗。⇒A dark trench sunk at the edge of the Otherworld, without light all year. Specimens born here are more likely to show Abyss mutations, but must also cope with scarce food and anomalous space.
 不屬於現實世界的棲息地，目前能夠培育出什麼樣的子代還是未知數。⇒A habitat that is not part of the real world. What kind of offspring it can produce is still unknown.
+水域邊緣⇒Waterside
+潮灘⇒Tidal Flat
+溪瀑⇒Streams and Waterfalls
+地表熱泉⇒Hot Spring
+鹼性泉⇒Alkaline Spring
+冰原⇒Icefield
+寒帶森林⇒Boreal Forest
+溫帶森林⇒Temperate Forest
+雪線以上的高緯山地，低溫而多強風，植株多貼地生長。日光強烈，食物稀少。⇒High-latitude mountains above the snow line, cold and swept by strong winds. Most plants grow close to the ground. Sunlight is intense and food is scarce.
+多雨的迎風坡森林，林冠截去大半日光。林下潮濕昏暗，入夜後可見藍綠色的冷光。⇒A forest on rainy windward slopes, where the canopy cuts off more than half of the sunlight. Below it is damp and dim, and blue-green cold light can be seen after nightfall.
+潮間帶與淺水交界的水域。大潮時灘地寬闊，小潮時海面幾乎不動，植物以支柱根立在軟泥上。⇒Waters where the intertidal zone meets the shallows. The flats are wide at spring tide, the sea hardly moves at neap tide, and plants stand on the soft mud on prop roots.
+赤道兩側的沖積低地，樹冠連成一片，終年沒有冷季。清晨的霧積在河道與低處，林地鋪著近黑色的墨膜。⇒Alluvial lowlands on both sides of the equator, with an unbroken canopy and no cold season. Morning fog gathers over rivers and low ground, and a near-black ink film covers the forest floor.
+大陸西岸的赭紅色沙漠，全年少雨。入夜後海霧漫進沙丘之間，是這裡主要的水源。⇒An ochre-red desert on a western continental coast, with little rain all year. After nightfall sea fog drifts in between the dunes and is the main source of water here.
+極圈內的冰蓋邊緣。冬季有很長的極夜，海水每天在同一時刻從冰的裂縫湧上來，堆成一座座潮井丘。⇒The edge of an ice cap inside the polar circle. Winter brings a long polar night, and seawater wells up through cracks in the ice at the same hour each day, building up tide-well mounds.
+淺海的礁，由固著的群體動物築成，順著水流長成平行的礁牆。水流沖開礁面後，會露出一層層有顏色的老骨骼。⇒A reef in shallow seas, built by fixed colonial animals into parallel walls that follow the current. Where water wears the surface away, layers of old coloured skeleton show through.
+低緯山地的窄谷，瀑布一段接一段，谷裡終日有水霧。急流中以能從基部再生的帶狀植物為主。⇒A narrow valley in low-latitude mountains, with one waterfall after another and mist all day. Ribbon-shaped plants that regrow from the base dominate the rapids.
+寬平的泥灘，每天在正午與午夜前後各露出一次。正午歸耐曬的植物，午夜歸發光的植物。⇒A broad, level mudflat exposed once around noon and once around midnight each day. Noon belongs to sun-tolerant plants, midnight to glowing ones.
+蛇紋岩谷地裡的鹼性泉，泉邊立著一片全白的林子。白枝不靠日光維生，養分來自泉水中的氫。⇒An alkaline spring in a serpentinite valley, with an all-white grove beside it. The white branches do not live on sunlight; they are fed by the hydrogen in the spring water.
+地下熱水湧出地表，沉澱成一階階白色的石灰華。泉池的顏色排成同心環，每一環是一個水溫帶。⇒Hot groundwater rises to the surface and lays down white travertine in steps. The colours of the pools form concentric rings, each one a band of water temperature.
 本期焦點⇒In focus
 上一張⇒Previous image
 下一張⇒Next image
